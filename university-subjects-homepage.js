@@ -1,186 +1,652 @@
 
-/* ==========================================
-   MEDSTUDY HUB — DYNAMIC UNIVERSITY SUBJECTS
-   ========================================== */
+/* =========================================================
+   MEDSTUDY HUB — UNIVERSITY SUBJECTS HOMEPAGE INTEGRATION
+   VERSION 2
+   =========================================================
+
+   BUILT-IN SUBJECTS:
+   - Physiology
+   - Anatomy
+   - Embryology
+   - Histology
+
+   New subjects:
+   - Automatically receive their own homepage card and page.
+
+   IMPORTANT:
+   - Existing tests are never deleted or replaced.
+   - Existing subject pages are reused.
+   - Duplicate uploaded tests are prevented.
+   ========================================================= */
 
 (async function () {
     "use strict";
 
-    const HOME_GRID = document.querySelector("#home .subjects");
-    const MAIN = document.querySelector("main");
+    const CATALOGUE_URL =
+        "./UniversitySubjects/subjects.json";
 
-    if (!HOME_GRID || !MAIN) return;
+    const HOME_GRID =
+        document.querySelector("#home .subjects");
 
-    try {
-        const response = await fetch(
-            "./UniversitySubjects/subjects.json?t=" + Date.now(),
-            { cache: "no-store" }
+    const MAIN =
+        document.querySelector("main");
+
+    /*
+       These IDs must match the existing page IDs
+       in your original index.html.
+    */
+
+    const BUILT_IN_SUBJECTS = {
+        physiology: "physiology",
+        anatomy: "anatomy",
+        embryology: "embryology",
+        histology: "histology"
+    };
+
+
+    /* =====================================================
+       SAFE FILE PATH CHECK
+    ===================================================== */
+
+    function safePath(path) {
+
+        return (
+            typeof path === "string" &&
+            /^UniversitySubjects\/[a-z0-9-]+\/[a-zA-Z0-9._-]+\.(html|htm|pdf)$/i.test(path) &&
+            !path.includes("..")
+        );
+    }
+
+
+    /* =====================================================
+       NORMALISE FILE LINKS TO PREVENT DUPLICATES
+    ===================================================== */
+
+    function normalisePath(path) {
+
+        return String(path || "")
+            .replace(/^\.\/+/, "")
+            .split(/[?#]/)[0]
+            .toLowerCase();
+    }
+
+
+    /* =====================================================
+       CREATE ELEMENTS SAFELY
+    ===================================================== */
+
+    function makeElement(tag, className, content) {
+
+        const element =
+            document.createElement(tag);
+
+        if (className) {
+            element.className = className;
+        }
+
+        if (content !== undefined) {
+            element.textContent = content;
+        }
+
+        return element;
+    }
+
+
+    /* =====================================================
+       GET EXISTING TEST LINKS
+    ===================================================== */
+
+    function getExistingLinks(grid) {
+
+        return new Set(
+            Array.from(
+                grid.querySelectorAll(".test-card a[href]")
+            ).map(function (link) {
+
+                return normalisePath(
+                    link.getAttribute("href")
+                );
+
+            })
+        );
+    }
+
+
+    /* =====================================================
+       CREATE A TEST CARD
+    ===================================================== */
+
+    function createTestCard(test) {
+
+        const card =
+            makeElement("div", "test-card");
+
+        const details =
+            makeElement("div");
+
+        const extension =
+            String(test.file || "")
+                .split(".")
+                .pop()
+                .toLowerCase();
+
+        const isPDF =
+            test.type === "pdf" ||
+            extension === "pdf";
+
+        const label =
+            makeElement(
+                "span",
+                "test-label",
+                isPDF ? "PDF PAPER" : "HTML TEST"
+            );
+
+        const heading =
+            makeElement(
+                "h3",
+                "",
+                test.title || "Untitled test"
+            );
+
+        const description =
+            makeElement(
+                "p",
+                "",
+                test.description ||
+                "University learning resource"
+            );
+
+        details.append(
+            label,
+            heading,
+            description
         );
 
-        if (response.status === 404) return;
+        const link =
+            makeElement(
+                "a",
+                "start-btn",
+                isPDF
+                    ? "Open Paper →"
+                    : "Start Test →"
+            );
 
-        if (!response.ok) {
-            throw new Error("Subject catalogue unavailable.");
+        link.href = "./" + test.file;
+
+        if (isPDF) {
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
         }
 
-        const data = await response.json();
+        card.append(details, link);
 
-        if (
-            data.workspace !== "university" ||
-            !Array.isArray(data.subjects)
-        ) {
-            throw new Error("Invalid subject catalogue.");
+        return card;
+    }
+
+
+    /* =====================================================
+       ADD TESTS TO AN EXISTING SUBJECT PAGE
+    ===================================================== */
+
+    function addTestsToBuiltInSubject(subject) {
+
+        const pageId =
+            BUILT_IN_SUBJECTS[subject.id];
+
+        if (!pageId) {
+            return;
         }
 
-        function safePath(path) {
-            return typeof path === "string" &&
-                /^UniversitySubjects\/[a-z0-9-]+\/[a-zA-Z0-9._-]+\.(html|htm|pdf)$/i.test(path) &&
-                !path.includes("..");
+        const existingPage =
+            document.getElementById(pageId);
+
+        if (!existingPage) {
+
+            console.error(
+                "Existing subject page not found:",
+                pageId
+            );
+
+            return;
         }
 
-        data.subjects.forEach(function (subject) {
+        const grid =
+            existingPage.querySelector(".test-grid");
+
+        if (!grid) {
+
+            console.error(
+                "Existing test grid not found:",
+                pageId
+            );
+
+            return;
+        }
+
+        const existingLinks =
+            getExistingLinks(grid);
+
+        let addedCount = 0;
+
+        subject.tests.forEach(function (test) {
 
             if (
-                !subject ||
-                subject.enabled !== true ||
-                !Array.isArray(subject.tests)
-            ) return;
+                !test ||
+                test.enabled !== true ||
+                !safePath(test.file)
+            ) {
+                return;
+            }
 
-            const pageId =
-                "university-subject-" +
-                String(subject.id || "").replace(/[^a-z0-9-]/g, "");
+            const fileKey =
+                normalisePath(test.file);
 
-            if (!subject.id || document.getElementById(pageId)) return;
+            /*
+               Do not add a test if the same file
+               already exists on this subject page.
+            */
 
-            /* CREATE HOMEPAGE SUBJECT CARD */
+            if (existingLinks.has(fileKey)) {
+                return;
+            }
 
-            const card = document.createElement("div");
-            card.className = "subject-card";
+            const card =
+                createTestCard(test);
 
-            const info = document.createElement("div");
+            card.dataset.catalogueTestId =
+                String(test.id || fileKey);
 
-            const icon = document.createElement("div");
-            icon.className = "subject-icon";
-            icon.textContent = subject.icon || "📚";
+            grid.appendChild(card);
 
-            const heading = document.createElement("h2");
-            heading.textContent = subject.name || "University Subject";
+            existingLinks.add(fileKey);
 
-            const description = document.createElement("p");
-            description.textContent =
+            addedCount++;
+        });
+
+        console.log(
+            subject.name +
+            ": " +
+            addedCount +
+            " new test(s) added."
+        );
+    }
+
+
+    /* =====================================================
+       CREATE A NEW SUBJECT HOMEPAGE CARD
+    ===================================================== */
+
+    function createNewSubjectCard(subject, pageId) {
+
+        if (!HOME_GRID) {
+            console.error("Homepage subject grid not found.");
+            return;
+        }
+
+        /*
+           Prevent duplicate homepage cards.
+        */
+
+        if (
+            document.querySelector(
+                '[data-dynamic-subject="' + pageId + '"]'
+            )
+        ) {
+            return;
+        }
+
+        const card =
+            makeElement("div", "subject-card");
+
+        card.dataset.dynamicSubject = pageId;
+
+        const info =
+            makeElement("div");
+
+        const icon =
+            makeElement(
+                "div",
+                "subject-icon",
+                subject.icon || "📚"
+            );
+
+        const heading =
+            makeElement(
+                "h2",
+                "",
+                subject.name || "University Subject"
+            );
+
+        const description =
+            makeElement(
+                "p",
+                "",
                 subject.description ||
-                "University tests and revision papers.";
+                "University tests and revision papers."
+            );
 
-            info.append(icon, heading, description);
+        info.append(
+            icon,
+            heading,
+            description
+        );
 
-            const open = document.createElement("button");
-            open.className = "view-btn";
-            open.textContent = "View Tests →";
+        const openButton =
+            makeElement(
+                "button",
+                "view-btn",
+                "View Tests →"
+            );
 
-            open.addEventListener("click", function () {
-                showPage(pageId);
-            });
+        openButton.type = "button";
 
-            card.append(info, open);
-            HOME_GRID.appendChild(card);
+        openButton.addEventListener(
+            "click",
+            function () {
 
-            /* CREATE SUBJECT TEST PAGE */
+                if (typeof window.showPage === "function") {
+                    window.showPage(pageId);
+                } else {
+                    console.error("showPage() is unavailable.");
+                }
 
-            const section = document.createElement("section");
-            section.className = "page";
-            section.id = pageId;
+            }
+        );
 
-            const back = document.createElement("button");
-            back.className = "back-btn";
-            back.textContent = "← Back to Home";
+        card.append(info, openButton);
 
-            back.addEventListener("click", function () {
-                showPage("home");
-            });
+        HOME_GRID.appendChild(card);
+    }
 
-            const header = document.createElement("div");
-            header.className = "subject-header";
 
-            const headerIcon = document.createElement("div");
-            headerIcon.className = "subject-header-icon";
-            headerIcon.textContent = subject.icon || "📚";
+    /* =====================================================
+       CREATE A NEW SUBJECT PAGE
+    ===================================================== */
 
-            const headingWrap = document.createElement("div");
+    function createNewSubjectPage(subject, pageId) {
 
-            const title = document.createElement("h1");
-            title.textContent =
-                (subject.name || "Subject") + " Tests";
+        /*
+           If the page already exists, do not recreate it.
+        */
 
-            const intro = document.createElement("p");
-            intro.textContent =
+        if (document.getElementById(pageId)) {
+            return document.getElementById(pageId);
+        }
+
+        const section =
+            makeElement("section", "page");
+
+        section.id = pageId;
+
+        const backButton =
+            makeElement(
+                "button",
+                "back-btn",
+                "← Back to Home"
+            );
+
+        backButton.type = "button";
+
+        backButton.addEventListener(
+            "click",
+            function () {
+
+                if (typeof window.showPage === "function") {
+                    window.showPage("home");
+                }
+
+            }
+        );
+
+
+        /* SUBJECT HEADER */
+
+        const header =
+            makeElement("div", "subject-header");
+
+        const headerIcon =
+            makeElement(
+                "div",
+                "subject-header-icon",
+                subject.icon || "📚"
+            );
+
+        const headingWrap =
+            makeElement("div");
+
+        const title =
+            makeElement(
+                "h1",
+                "",
+                (subject.name || "Subject") + " Tests"
+            );
+
+        const intro =
+            makeElement(
+                "p",
+                "",
                 subject.description ||
-                "University tests and revision papers.";
+                "University tests and revision papers."
+            );
 
-            headingWrap.append(title, intro);
-            header.append(headerIcon, headingWrap);
+        headingWrap.append(title, intro);
 
-            /* CREATE TEST GRID */
+        header.append(
+            headerIcon,
+            headingWrap
+        );
 
-            const grid = document.createElement("div");
-            grid.className = "test-grid";
 
-            let count = 0;
+        /* TEST GRID */
 
-            subject.tests.forEach(function (test) {
+        const grid =
+            makeElement("div", "test-grid");
 
-                if (
-                    !test ||
-                    test.enabled !== true ||
-                    !safePath(test.file)
-                ) return;
+        section.append(
+            backButton,
+            header,
+            grid
+        );
 
-                count++;
+        MAIN.appendChild(section);
 
-                const tile = document.createElement("div");
-                tile.className = "test-card";
+        return section;
+    }
 
-                const body = document.createElement("div");
 
-                const label = document.createElement("span");
-                label.className = "test-label";
-                label.textContent =
-                    test.type === "pdf" ? "PDF PAPER" : "HTML TEST";
+    /* =====================================================
+       ADD TESTS TO A NEW SUBJECT PAGE
+    ===================================================== */
 
-                const name = document.createElement("h3");
-                name.textContent = test.title || "Untitled test";
+    function addTestsToNewSubject(subject, pageId) {
 
-                const detail = document.createElement("p");
-                detail.textContent =
-                    test.description || "University learning resource";
+        const section =
+            document.getElementById(pageId);
 
-                body.append(label, name, detail);
+        if (!section) {
+            return;
+        }
 
-                const link = document.createElement("a");
-                link.className = "start-btn";
-                link.href = "./" + test.file;
+        const grid =
+            section.querySelector(".test-grid");
 
-                link.textContent =
-                    test.type === "pdf"
-                        ? "Open Paper →"
-                        : "Start Test →";
+        if (!grid) {
+            return;
+        }
 
-                tile.append(body, link);
-                grid.appendChild(tile);
-            });
+        const existingLinks =
+            getExistingLinks(grid);
 
-            if (count === 0) {
-                grid.append(
-                    document.createTextNode("No published tests yet.")
+        subject.tests.forEach(function (test) {
+
+            if (
+                !test ||
+                test.enabled !== true ||
+                !safePath(test.file)
+            ) {
+                return;
+            }
+
+            const fileKey =
+                normalisePath(test.file);
+
+            if (existingLinks.has(fileKey)) {
+                return;
+            }
+
+            const card =
+                createTestCard(test);
+
+            card.dataset.catalogueTestId =
+                String(test.id || fileKey);
+
+            grid.appendChild(card);
+
+            existingLinks.add(fileKey);
+        });
+
+        if (!grid.children.length) {
+
+            grid.appendChild(
+                document.createTextNode(
+                    "No published tests yet."
+                )
+            );
+        }
+    }
+
+
+    /* =====================================================
+       MAIN CATALOGUE LOADER
+    ===================================================== */
+
+    async function loadUniversitySubjects() {
+
+        if (!MAIN) {
+            console.error("Main page container not found.");
+            return;
+        }
+
+        try {
+
+            const response =
+                await fetch(
+                    CATALOGUE_URL + "?t=" + Date.now(),
+                    { cache: "no-store" }
+                );
+
+            if (response.status === 404) {
+                console.log("No university subject catalogue yet.");
+                return;
+            }
+
+            if (!response.ok) {
+                throw new Error(
+                    "Could not load university subjects catalogue."
                 );
             }
 
-            section.append(back, header, grid);
-            MAIN.appendChild(section);
+            const data =
+                await response.json();
 
-        });
+            if (
+                data.workspace !== "university" ||
+                !Array.isArray(data.subjects)
+            ) {
+                throw new Error(
+                    "Invalid university subject catalogue."
+                );
+            }
 
-    } catch (error) {
-        console.error("University subjects:", error);
+
+            /* =============================================
+               PROCESS EACH SUBJECT
+            ============================================= */
+
+            data.subjects.forEach(function (subject) {
+
+                if (
+                    !subject ||
+                    !subject.id ||
+                    subject.enabled !== true ||
+                    !Array.isArray(subject.tests)
+                ) {
+                    return;
+                }
+
+                /*
+                   BUILT-IN SUBJECTS
+
+                   These are added to their existing pages.
+                   They do NOT receive new homepage cards.
+                */
+
+                if (
+                    Object.prototype.hasOwnProperty.call(
+                        BUILT_IN_SUBJECTS,
+                        subject.id
+                    )
+                ) {
+
+                    addTestsToBuiltInSubject(subject);
+
+                    return;
+                }
+
+
+                /*
+                   NEW SUBJECTS
+
+                   These receive their own homepage card
+                   and their own test page.
+                */
+
+                const pageId =
+                    "university-subject-" +
+                    String(subject.id)
+                        .toLowerCase()
+                        .replace(/[^a-z0-9-]/g, "");
+
+                if (!pageId || pageId === "university-subject-") {
+                    return;
+                }
+
+                createNewSubjectCard(
+                    subject,
+                    pageId
+                );
+
+                createNewSubjectPage(
+                    subject,
+                    pageId
+                );
+
+                addTestsToNewSubject(
+                    subject,
+                    pageId
+                );
+
+            });
+
+            console.log(
+                "MedStudy Hub university subjects loaded successfully."
+            );
+
+        } catch (error) {
+
+            console.error(
+                "University subject integration error:",
+                error
+            );
+
+        }
     }
+
+
+    /* =====================================================
+       START
+    ===================================================== */
+
+    await loadUniversitySubjects();
 
 })();
