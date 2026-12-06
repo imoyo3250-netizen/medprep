@@ -18,7 +18,7 @@
       "description": "University discussion room",
       "enabled": false,
       "archived": false,
-      "sortOrder": 1,
+      "sortOrder": 2,
       "features": {
         "audio": true,
         "video": true,
@@ -33,7 +33,7 @@
       "description": "University discussion room",
       "enabled": true,
       "archived": false,
-      "sortOrder": 2,
+      "sortOrder": 1,
       "features": {
         "audio": true,
         "video": true,
