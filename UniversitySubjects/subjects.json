@@ -1,6 +1,14 @@
-
 {
   "version": 1,
   "workspace": "university",
-  "subjects": []
+  "subjects": [
+    {
+      "id": "spot-test-mxbzk1z9-8xa0k",
+      "name": "spot test",
+      "description": "spot tests",
+      "icon": "📚",
+      "enabled": true,
+      "tests": []
+    }
+  ]
 }
