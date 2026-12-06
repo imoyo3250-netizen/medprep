@@ -1,9 +1,9 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MedStudy Hub — University Subject Manager</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -15,7 +15,7 @@
  --cyan:#20c7ed;
  --muted:#abc0ce;
 }
-* { box-sizing:border-box; }
+* {box-sizing:border-box}
 body {
  font-family:Arial,sans-serif;
  background:var(--bg);
@@ -23,10 +23,9 @@ body {
  margin:0;
  padding:20px;
 }
-main { max-width:1050px; margin:auto; }
-h1 { color:var(--cyan); }
-h2 { margin-top:0; }
-p { color:var(--muted); line-height:1.5; }
+main {max-width:1100px;margin:auto}
+h1 {color:var(--cyan)}
+p {color:var(--muted);line-height:1.5}
 .panel {
  background:var(--panel);
  border:1px solid var(--line);
@@ -44,10 +43,10 @@ input,textarea,select {
  color:white;
  font:inherit;
 }
-input[type=checkbox] { width:auto; margin:0 7px 0 0; }
-input[type=file] { padding:9px; }
-label { display:block; font-size:14px; font-weight:bold; }
-button,.btn {
+input[type=checkbox] {width:auto;margin-right:7px}
+input[type=file] {padding:9px}
+label {display:block;font-size:14px;font-weight:bold}
+button {
  border:0;
  background:#119bd0;
  color:white;
@@ -57,10 +56,10 @@ button,.btn {
  cursor:pointer;
  margin:4px 5px 4px 0;
 }
-button:hover { background:#16b8ed; }
-button.danger { background:#a92d42; }
-button.secondary { background:#173c55; }
-.hidden { display:none!important; }
+button:hover {background:#16b8ed}
+button.secondary {background:#173c55}
+button.danger {background:#a92d42}
+.hidden {display:none!important}
 .row {
  display:grid;
  grid-template-columns:repeat(2,minmax(0,1fr));
@@ -73,7 +72,7 @@ button.secondary { background:#173c55; }
  margin:10px 0;
  background:#081827;
 }
-.item strong { font-size:18px; }
+.item strong {font-size:18px}
 .status {
  white-space:pre-wrap;
  padding:12px;
@@ -81,14 +80,58 @@ button.secondary { background:#173c55; }
  border-radius:8px;
  margin:12px 0;
 }
-.error { background:#4b1724; color:#ffd7df; }
-.success { background:#123e30; color:#c8ffe0; }
-.small { font-size:12px; }
-a { color:#4bd9ff; }
-code { overflow-wrap:anywhere; }
+.error {background:#4b1724;color:#ffd7df}
+.success {background:#123e30;color:#c8ffe0}
+.small {font-size:12px}
+a {color:#4bd9ff}
+code {overflow-wrap:anywhere}
+.emoji-preview {
+ font-size:48px;
+ text-align:center;
+ padding:12px;
+ background:#061421;
+ border:1px solid #28617d;
+ border-radius:12px;
+ margin:10px 0;
+}
+.emoji-categories {
+ display:flex;
+ flex-wrap:wrap;
+ gap:5px;
+ margin:8px 0;
+}
+.emoji-categories button {
+ background:#173c55;
+ padding:9px 12px;
+}
+.emoji-categories button.active {background:#119bd0}
+.emoji-grid {
+ display:grid;
+ grid-template-columns:repeat(7,1fr);
+ gap:7px;
+ margin:12px 0;
+}
+.emoji-option {
+ font-size:25px;
+ padding:10px 3px;
+ background:#102c40;
+ border:1px solid #244a63;
+ border-radius:9px;
+ margin:0;
+}
+.emoji-option.selected {border:2px solid var(--cyan)}
+.subject-tag {
+ display:inline-block;
+ background:#123e30;
+ color:#c8ffe0;
+ padding:5px 9px;
+ border-radius:20px;
+ font-size:12px;
+}
 @media(max-width:650px) {
- body { padding:10px; }
- .row { grid-template-columns:1fr; }
+ body {padding:10px}
+ .row {grid-template-columns:1fr}
+ .emoji-grid {grid-template-columns:repeat(6,1fr)}
 }
 </style>
 </head>
@@ -97,11 +140,9 @@ code { overflow-wrap:anywhere; }
 <main>
 
 <h1>📚 University Subject Manager</h1>
-
 <p>
-Create University subjects, publish HTML tests and PDF papers,
-and control what students see. Existing four subjects are not
-edited here.
+Manage all University subjects, upload HTML tests and PDF papers,
+and control student visibility.
 </p>
 
 <a href="./index.html">← Student homepage</a>
@@ -109,18 +150,11 @@ edited here.
 <section id="loginPanel" class="panel">
 <h2>Administrator sign-in</h2>
 
-<p>
-Sign in with an approved Study Hub Zim administrator
-or lecturer account.
-</p>
-
-<label>
-Email
+<label>Email
 <input id="email" type="email" autocomplete="username">
 </label>
 
-<label>
-Password
+<label>Password
 <input id="password" type="password" autocomplete="current-password">
 </label>
 
@@ -131,18 +165,13 @@ Password
 
 <div class="panel">
 <h2>GitHub publishing connection</h2>
-
 <p>
-Use a fine-grained GitHub token with
-<b>Contents: Read and write</b> permission for
-<code>imoyo3250-netizen/medprep</code>.
-The token stays in this browser's memory and is not stored
-in the catalogue. Never share it with students or paste it
-into a chat.
+Connect a fine-grained GitHub token with Contents: Read and write
+permission for <code>imoyo3250-netizen/medprep</code>.
+Keep your token private. It is held only in this page's memory.
 </p>
 
-<label>
-GitHub token
+<label>GitHub token
 <input id="token" type="password" autocomplete="off"
 placeholder="github_pat_...">
 </label>
@@ -150,35 +179,37 @@ placeholder="github_pat_...">
 <button id="connect">Connect and load catalogue</button>
 <button id="refresh" class="secondary">Refresh</button>
 <button id="logout" class="secondary">Sign out</button>
-
-<div id="status" class="status">
-Connect GitHub to manage subjects.
-</div>
+<div id="status" class="status">Connect GitHub to manage subjects.</div>
 </div>
 
 <div id="editor" class="hidden">
 
 <section class="panel">
 <h2 id="subjectHeading">Add new subject</h2>
-
 <input type="hidden" id="subjectId">
 
-<div class="row">
-<label>
-Subject name
+<label>Subject name
 <input id="subjectName" maxlength="80" placeholder="Spot Tests">
 </label>
 
-<label>
-Icon (emoji)
-<input id="subjectIcon" maxlength="12" value="📚">
-</label>
-</div>
-
-<label>
-Description
+<label>Subject description
 <textarea id="subjectDescription" rows="2" maxlength="350"
-placeholder="Clinical spot tests and image-based revision"></textarea>
+placeholder="Describe this subject"></textarea>
+</label>
+
+<h3>Choose a subject icon</h3>
+<div class="emoji-preview" id="emojiPreview">📚</div>
+
+<label>Search icons
+<input id="emojiSearch" placeholder="Search or enter an emoji">
+</label>
+
+<div class="emoji-categories" id="emojiCategories"></div>
+<div class="emoji-grid" id="emojiGrid"></div>
+
+<label>Or enter your own emoji
+<input id="subjectIcon" maxlength="24" value="📚"
+placeholder="Enter a custom emoji">
 </label>
 
 <label>
@@ -191,41 +222,42 @@ Visible to students
 </section>
 
 <section class="panel">
-<h2>Subjects</h2>
+<h2>University subjects</h2>
+<p>
+The original four subjects are protected. You can add tests to them
+without changing their existing tests.
+</p>
 <div id="subjectsList"></div>
 </section>
 
 <section class="panel">
-<h2 id="testHeading">Add test or paper</h2>
-
+<h2 id="testHeading">Upload a test or paper</h2>
 <input type="hidden" id="testId">
 
-<label>
-Subject
+<label>Select subject
 <select id="testSubject"></select>
 </label>
 
-<label>
-Test / paper title
-<input id="testTitle" maxlength="140" placeholder="Spot Test 1">
+<div id="selectedSubjectInfo" class="status">
+Select a subject to upload a test.
+</div>
+
+<label>Test or paper title
+<input id="testTitle" maxlength="140" placeholder="Upper Limb Test 1">
 </label>
 
-<label>
-Description
+<label>Description
 <textarea id="testDescription" rows="2" maxlength="350"></textarea>
 </label>
 
-<label>
-Choose HTML or PDF file
-(optional when editing an existing test)
+<label>Choose HTML or PDF file
 <input type="file" id="testFile"
 accept=".html,.htm,.pdf,text/html,application/pdf">
 </label>
 
 <p class="small">
-Files publish to
-<code>UniversitySubjects/&lt;subject-id&gt;/</code>.
-Maximum 8 MB per file. Do not upload sensitive material.
+Maximum file size: 8 MB. Files are published in the selected
+subject's UniversitySubjects folder.
 </p>
 
 <label>
@@ -233,15 +265,15 @@ Maximum 8 MB per file. Do not upload sensitive material.
 Visible to students
 </label>
 
-<button id="saveTest">Upload and save test</button>
+<button id="saveTest">Upload and publish</button>
 <button id="resetTest" class="secondary">Clear form</button>
 
+<h3>Uploaded tests and papers</h3>
 <div id="testsList"></div>
 </section>
 
 </div>
 </section>
-
 </main>
 
 <script>
@@ -251,34 +283,47 @@ const REPO='imoyo3250-netizen/medprep';
 const CATALOGUE='UniversitySubjects/subjects.json';
 const MAX_SIZE=8*1024*1024;
 
+const BUILT_INS=[
+ {id:'physiology',name:'Physiology',icon:'🫀',
+  description:'Ganong-based physiology question bank.',
+  page:'physiology'},
+ {id:'anatomy',name:'Anatomy',icon:'🦴',
+  description:"Gray's and Snell-based anatomy question bank.",
+  page:'anatomy'},
+ {id:'embryology',name:'Embryology',icon:'🧬',
+  description:'Langman-based embryology question bank.',
+  page:'embryology'},
+ {id:'histology',name:'Histology',icon:'🔬',
+  description:'Junqueira-based histology question bank.',
+  page:'histology'}
+];
+
+const EMOJIS={
+ 'Medical':['🫀','🧠','🦴','🩺','💊','🧬','🦷','🩻','🩸','🫁','🧪','🏥','🦠','🧫','💉','🩹','👁️','👂','🫀','🧑‍⚕️','🚑','⚕️','🧴','🧷'],
+ 'Technology':['💻','🖥️','⌨️','🖱️','📱','🌐','💾','🤖','🔌','⚙️','📡','🔐','🛜','🖨️','📷','🔋','🧑‍💻','💿','🗄️','🔧'],
+ 'Education':['📚','📖','🎓','📝','✏️','📋','🏆','🎯','🧮','📒','📓','📕','📗','📘','📙','🖊️','📌','📎','🗂️','📑'],
+ 'Science':['🔬','🔭','⚗️','🧪','🧫','🧬','🌡️','⚛️','🧲','🌍','🌱','🪐','☀️','🌙','📊','📈','📉','🧠'],
+ 'General':['⭐','🌟','🔥','💡','🎯','🚀','🏅','🎨','🎵','🌈','💎','❤️','💙','🟢','🔵','🟣','🟠','⚡']
+};
+
 const sb=window.supabase.createClient(
  'https://igxmvgcqpcngkzrppqms.supabase.co',
  'sb_publishable_EtS5E2K4bnibaqkZSoTQiQ_SQCUf6-b',
- {
-  auth:{
-   storage:window.localStorage,
-   persistSession:true,
-   autoRefreshToken:true,
-   detectSessionInUrl:true
-  }
- }
+ {auth:{storage:window.localStorage,persistSession:true,
+ autoRefreshToken:true,detectSessionInUrl:true}}
 );
 
-const roles=new Set([
- 'admin','administrator','professor',
- 'master_admin','lecturer'
+const ROLES=new Set([
+ 'admin','administrator','professor','master_admin','lecturer'
 ]);
 
 const $=id=>document.getElementById(id);
 
 let token='';
-let catalogue={
- version:1,
- workspace:'university',
- subjects:[]
-};
 let sha=null;
 let authorized=false;
+let catalogue={version:1,workspace:'university',subjects:[]};
+let emojiCategory='Medical';
 
 function status(message,error=false) {
  $('status').textContent=message;
@@ -291,15 +336,15 @@ function idFor(s) {
  .replace(/^-|-$/g,'').slice(0,55);
 }
 
-function safePath(s) {
- return typeof s==='string' &&
- /^UniversitySubjects\/[a-z0-9-]+\/[a-zA-Z0-9._-]+\.(html|htm|pdf)$/i.test(s) &&
- !s.includes('..');
-}
-
 function uniqueId(prefix) {
  return prefix+'-'+Date.now().toString(36)+'-'+
  Math.random().toString(36).slice(2,7);
+}
+
+function safePath(path) {
+ return typeof path==='string' &&
+ /^UniversitySubjects\/[a-z0-9-]+\/[a-zA-Z0-9._-]+\.(html|htm|pdf)$/i.test(path) &&
+ !path.includes('..');
 }
 
 function textNode(tag,value) {
@@ -308,27 +353,12 @@ function textNode(tag,value) {
  return el;
 }
 
-function button(label,fn,danger=false) {
+function button(label,fn,kind='') {
  const b=document.createElement('button');
  b.textContent=label;
- if(danger)b.className='danger';
+ if(kind)b.className=kind;
  b.addEventListener('click',fn);
  return b;
-}
-
-function resetSubject() {
- ['subjectId','subjectName','subjectDescription']
- .forEach(k=>$(k).value='');
- $('subjectIcon').value='📚';
- $('subjectEnabled').checked=true;
- $('subjectHeading').textContent='Add new subject';
-}
-
-function resetTest() {
- ['testId','testTitle','testDescription','testFile']
- .forEach(k=>$(k).value='');
- $('testEnabled').checked=true;
- $('testHeading').textContent='Add test or paper';
 }
 
 function encodeBase64(bytes) {
@@ -366,13 +396,11 @@ async function api(path,options={}) {
  );
 
  const data=await response.json().catch(()=>({}));
-
  if(!response.ok) {
   const e=Error(data.message||'GitHub error '+response.status);
   e.code=response.status;
   throw e;
  }
-
  return data;
 }
 
@@ -386,78 +414,163 @@ async function getFile(path) {
 }
 
 async function putFile(path,content,oldSha,message) {
- const body={
-  message,
-  content,
-  branch:'main'
- };
-
+ const body={message,content,branch:'main'};
  if(oldSha)body.sha=oldSha;
+ return api(path,{method:'PUT',body:JSON.stringify(body)});
+}
 
- return api(path,{
-  method:'PUT',
-  body:JSON.stringify(body)
+function mergeBuiltIns() {
+ const merged=[];
+
+ BUILT_INS.forEach(base=>{
+  const saved=catalogue.subjects.find(s=>s.id===base.id);
+  merged.push({
+   ...base,
+   ...(saved||{}),
+   id:base.id,
+   builtin:true,
+   enabled:true,
+   tests:Array.isArray(saved?.tests)?saved.tests:[]
+  });
  });
+
+ catalogue.subjects
+  .filter(s=>!BUILT_INS.some(b=>b.id===s.id))
+  .forEach(s=>{
+   if(!Array.isArray(s.tests))s.tests=[];
+   merged.push(s);
+  });
+
+ catalogue.subjects=merged;
 }
 
 async function loadCatalogue() {
  const file=await getFile(CATALOGUE);
  sha=file?.sha||null;
 
- const parsed=file?
-  JSON.parse(decodeBase64(file.content)):null;
+ const parsed=file?JSON.parse(decodeBase64(file.content)):null;
 
  if(parsed&&(
   !Array.isArray(parsed.subjects)||
   parsed.workspace!=='university'
- )) {
-  throw Error('Catalogue format is invalid.');
- }
+ ))throw Error('Catalogue format is invalid.');
 
  catalogue=parsed||{
-  version:1,
-  workspace:'university',
-  subjects:[]
+  version:1,workspace:'university',subjects:[]
  };
 
- catalogue.subjects.forEach(s=>{
-  if(!Array.isArray(s.tests))s.tests=[];
- });
-
+ mergeBuiltIns();
  render();
-
  $('editor').classList.remove('hidden');
 
  status(file?
-  'Catalogue loaded.':
-  'No catalogue yet. Your first save will create it.'
+  'Catalogue loaded. All four original subjects are available.':
+  'Catalogue loaded. Your first save will initialise it.'
  );
 }
 
 async function publish(message) {
  const current=await getFile(CATALOGUE);
 
- if((current?.sha||null)!==sha) {
-  throw Error(
-   'Catalogue changed on GitHub. Refresh before saving '+
-   'to avoid overwriting someone else’s changes.'
-  );
- }
+ if((current?.sha||null)!==sha)
+  throw Error('Catalogue changed on GitHub. Refresh before saving.');
+
+ const savedSubjects=catalogue.subjects.map(s=>({
+  id:s.id,
+  name:s.name,
+  icon:s.icon,
+  description:s.description||'',
+  enabled:s.enabled!==false,
+  builtin:!!s.builtin,
+  page:s.page||null,
+  tests:s.tests||[]
+ }));
 
  const saved=await putFile(
   CATALOGUE,
-  encodeText(JSON.stringify(catalogue,null,2)+'\n'),
+  encodeText(JSON.stringify({
+   version:1,
+   workspace:'university',
+   subjects:savedSubjects
+  },null,2)+'\n'),
   sha,
   message
  );
 
  sha=saved.content.sha;
  render();
+ status('Published successfully. GitHub Pages may take a short time to update.');
+}
 
- status(
-  'Published successfully. Students will see enabled changes '+
-  'after GitHub Pages updates.'
- );
+async function safelyPublish(message) {
+ try {await publish(message)}
+ catch(e) {
+  status(e.message,true);
+  alert(e.message);
+ }
+}
+
+function renderEmojiCategories() {
+ const root=$('emojiCategories');
+ root.replaceChildren();
+
+ Object.keys(EMOJIS).forEach(category=>{
+  const b=button(category,()=>{
+   emojiCategory=category;
+   renderEmojiCategories();
+   renderEmojiGrid();
+  },emojiCategory===category?'active':'');
+  root.append(b);
+ });
+}
+
+function renderEmojiGrid() {
+ const grid=$('emojiGrid');
+ grid.replaceChildren();
+
+ const query=$('emojiSearch').value.trim().toLowerCase();
+ const source=query?
+  Object.values(EMOJIS).flat():
+  (EMOJIS[emojiCategory]||[]);
+
+ const emojis=[...new Set(source)].filter(e=>{
+  if(!query)return true;
+  const categoryMatch=Object.keys(EMOJIS).find(k=>EMOJIS[k].includes(e));
+  return e.includes(query)||categoryMatch.toLowerCase().includes(query);
+ });
+
+ emojis.forEach(emoji=>{
+  const b=button(emoji,()=>{
+   $('subjectIcon').value=emoji;
+   updateEmojiPreview();
+   renderEmojiGrid();
+  },$('subjectIcon').value===emoji?'emoji-option selected':'emoji-option');
+  b.classList.add('emoji-option');
+  grid.append(b);
+ });
+}
+
+function updateEmojiPreview() {
+ $('emojiPreview').textContent=$('subjectIcon').value.trim()||'📚';
+}
+
+function resetSubject() {
+ $('subjectId').value='';
+ $('subjectName').value='';
+ $('subjectDescription').value='';
+ $('subjectIcon').value='📚';
+ $('subjectEnabled').checked=true;
+ $('subjectHeading').textContent='Add new subject';
+ updateEmojiPreview();
+}
+
+function resetTest() {
+ $('testId').value='';
+ $('testTitle').value='';
+ $('testDescription').value='';
+ $('testFile').value='';
+ $('testEnabled').checked=true;
+ $('testHeading').textContent='Upload a test or paper';
 }
 
 function render() {
@@ -469,65 +582,65 @@ function render() {
  select.replaceChildren();
  tests.replaceChildren();
 
- if(!catalogue.subjects.length)
-  list.append(textNode('p','No new subjects yet.'));
-
- for(const s of catalogue.subjects) {
-
-  const opt=document.createElement('option');
-  opt.value=s.id;
-  opt.textContent=s.name;
-  select.append(opt);
+ catalogue.subjects.forEach(s=>{
+  const option=document.createElement('option');
+  option.value=s.id;
+  option.textContent=(s.icon||'📚')+' '+s.name+
+   (s.builtin?' — Existing subject':' — New subject');
+  select.append(option);
 
   const card=document.createElement('div');
   card.className='item';
 
   card.append(
    textNode('strong',(s.icon||'📚')+' '+s.name),
-   textNode('p',(s.description||'')+' · '+
-    (s.enabled?'Visible':'Hidden'))
+   textNode('p',s.description||''),
+   textNode('span',s.builtin?'Existing homepage subject':'New subject')
   );
 
-  card.append(button('Edit',()=>{
-   $('subjectId').value=s.id;
-   $('subjectName').value=s.name;
-   $('subjectIcon').value=s.icon||'📚';
-   $('subjectDescription').value=s.description||'';
-   $('subjectEnabled').checked=s.enabled!==false;
-   $('subjectHeading').textContent='Edit subject';
-   window.scrollTo({top:0,behavior:'smooth'});
-  }));
+  if(s.builtin) {
+   card.append(textNode('p','<protected>'));
+   card.append(button('Protected original subject',()=>{
+    alert('This original subject is protected. You can add tests, but cannot rename or delete it.');
+   },'secondary'));
+  } else {
+   card.append(button('Edit subject',()=>{
+    $('subjectId').value=s.id;
+    $('subjectName').value=s.name;
+    $('subjectDescription').value=s.description||'';
+    $('subjectIcon').value=s.icon||'📚';
+    $('subjectEnabled').checked=s.enabled!==false;
+    $('subjectHeading').textContent='Edit subject';
+    updateEmojiPreview();
+    window.scrollTo({top:0,behavior:'smooth'});
+   }));
 
-  card.append(button(s.enabled?'Hide':'Show',async()=>{
-   if(!confirm('Change visibility of '+s.name+'?'))return;
-   s.enabled=!s.enabled;
-   await safelyPublish('Update subject visibility');
-  }));
+   card.append(button(s.enabled?'Hide subject':'Show subject',async()=>{
+    s.enabled=!s.enabled;
+    await safelyPublish('Update subject visibility');
+   }));
 
-  card.append(button('Delete subject',async()=>{
-   if(s.tests.length) {
-    alert('Remove all tests from this subject first.');
-    return;
-   }
-
-   if(!confirm('Remove '+s.name+' from the student catalogue?'))
-    return;
-
-   catalogue.subjects=catalogue.subjects.filter(x=>x.id!==s.id);
-   await safelyPublish('Remove subject '+s.name);
-  },true));
+   card.append(button('Delete subject',async()=>{
+    if(s.tests.length) {
+     alert('Remove its tests from the catalogue first.');
+     return;
+    }
+    if(!confirm('Delete '+s.name+' from the catalogue?'))return;
+    catalogue.subjects=catalogue.subjects.filter(x=>x.id!==s.id);
+    await safelyPublish('Delete subject '+s.name);
+   },'danger'));
+  }
 
   list.append(card);
 
-  for(const t of s.tests) {
+  s.tests.forEach(t=>{
    const item=document.createElement('div');
    item.className='item';
 
    item.append(
-    textNode('strong',t.title),
-    textNode('p',s.name+' · '+
-     (t.enabled?'Visible':'Hidden')+' · '+
-     (t.type==='pdf'?'PDF':'HTML'))
+    textNode('strong',t.title||'Untitled test'),
+    textNode('p',s.name+' · '+(t.type==='pdf'?'PDF':'HTML')+
+     ' · '+(t.enabled?'Visible':'Hidden'))
    );
 
    if(safePath(t.file)) {
@@ -535,50 +648,50 @@ function render() {
     a.href='./'+t.file;
     a.target='_blank';
     a.rel='noopener noreferrer';
-    a.textContent='Open file';
-    item.append(a,textNode('span','  '));
+    a.textContent='Open uploaded file';
+    item.append(a);
    }
 
-   item.append(button('Edit',()=>{
+   item.append(button('Edit details',()=>{
     $('testId').value=t.id;
     $('testSubject').value=s.id;
-    $('testTitle').value=t.title;
+    $('testTitle').value=t.title||'';
     $('testDescription').value=t.description||'';
     $('testEnabled').checked=t.enabled!==false;
-    $('testHeading').textContent='Edit test / paper';
-    $('testTitle').focus();
+    $('testHeading').textContent='Edit test or paper';
+    window.scrollTo({top:$('testHeading').offsetTop-30,behavior:'smooth'});
    }));
 
    item.append(button(t.enabled?'Hide':'Show',async()=>{
     t.enabled=!t.enabled;
-    await safelyPublish('Update test visibility');
+    await safelyPublish('Change test visibility');
    }));
 
-   item.append(button('Remove from website',async()=>{
-    if(!confirm(
-     'Remove '+t.title+' from the catalogue? '+
-     'The uploaded file will remain in GitHub.'
-    ))return;
-
+   item.append(button('Remove from catalogue',async()=>{
+    if(!confirm('Remove '+t.title+' from the student catalogue?'))return;
     s.tests=s.tests.filter(x=>x.id!==t.id);
-    await safelyPublish('Remove test '+t.title);
-   },true));
+    await safelyPublish('Remove '+t.title);
+   },'danger'));
 
    tests.append(item);
-  }
- }
+  });
+ });
 
  if(!tests.children.length)
-  tests.append(textNode('p','No tests or papers yet.'));
+  tests.append(textNode('p','No uploaded tests yet.'));
+
+ $('testSubject').onchange=updateSelectedSubjectInfo;
+ updateSelectedSubjectInfo();
 }
 
-async function safelyPublish(message) {
- try {
-  await publish(message);
- } catch(e) {
-  status(e.message,true);
-  alert(e.message);
- }
+function updateSelectedSubjectInfo() {
+ const s=catalogue.subjects.find(x=>x.id===$('testSubject').value);
+ if(!s)return;
+
+ $('selectedSubjectInfo').textContent=
+  s.name+' — '+(s.builtin?
+  'Uploads will be added to its existing homepage page.':
+  'Uploads will appear on its own automatically generated subject page.');
 }
 
 async function verify() {
@@ -591,18 +704,14 @@ async function verify() {
   return;
  }
 
- const {data:profile,error}=await sb
-  .from('profiles')
-  .select('role')
-  .eq('id',session.user.id)
-  .maybeSingle();
+ const {data:profile,error}=await sb.from('profiles')
+  .select('role').eq('id',session.user.id).maybeSingle();
 
- if(error||!profile||
-  !roles.has(String(profile.role).toLowerCase())) {
+ if(error||!profile||!ROLES.has(String(profile.role).toLowerCase())) {
   authorized=false;
   $('manager').classList.add('hidden');
   $('loginPanel').classList.remove('hidden');
-  alert('This account is not authorized to manage subjects.');
+  alert('This account is not authorised to manage subjects.');
   return;
  }
 
@@ -617,14 +726,10 @@ $('signIn').onclick=async()=>{
    email:$('email').value.trim(),
    password:$('password').value
   });
-
   if(error)throw error;
-
   $('password').value='';
   await verify();
- } catch(e) {
-  alert(e.message);
- }
+ } catch(e){alert(e.message)}
 };
 
 $('logout').onclick=async()=>{
@@ -636,14 +741,8 @@ $('logout').onclick=async()=>{
 
 $('connect').onclick=async()=>{
  if(!authorized)return;
-
  token=$('token').value.trim();
-
- if(!token) {
-  status('Enter your GitHub token.',true);
-  return;
- }
-
+ if(!token){status('Enter your GitHub token.',true);return}
  try {
   await loadCatalogue();
   $('token').value='';
@@ -654,15 +753,9 @@ $('connect').onclick=async()=>{
 };
 
 $('refresh').onclick=async()=>{
- try {
-  await loadCatalogue();
- } catch(e) {
-  status(e.message,true);
- }
+ try {await loadCatalogue()}
+ catch(e){status(e.message,true)}
 };
-
-$('resetSubject').onclick=resetSubject;
-$('resetTest').onclick=resetTest;
 
 $('saveSubject').onclick=async()=>{
  if(!authorized||!token)return;
@@ -670,38 +763,35 @@ $('saveSubject').onclick=async()=>{
  const name=$('subjectName').value.trim();
  const desc=$('subjectDescription').value.trim();
  const icon=$('subjectIcon').value.trim()||'📚';
-
- if(!name) {
-  alert('Enter a subject name.');
-  return;
- }
-
  const editing=$('subjectId').value;
+
+ if(!name){alert('Enter a subject name.');return}
+
  const existing=catalogue.subjects.find(s=>s.id===editing);
 
- if(catalogue.subjects.some(
-  s=>s.name.toLowerCase()===name.toLowerCase()&&s!==existing
- )) {
-  alert('A subject with that name already exists.');
+ if(existing?.builtin) {
+  alert('The original four subjects cannot be renamed here.');
   return;
  }
 
- const id=existing?.id||uniqueId(idFor(name)||'subject');
+ if(catalogue.subjects.some(s=>
+  s.name.toLowerCase()===name.toLowerCase()&&s!==existing
+ )) {
+  alert('A subject with this name already exists.');
+  return;
+ }
 
  if(existing) {
   Object.assign(existing,{
-   name,
-   description:desc,
-   icon,
+   name,description:desc,icon,
    enabled:$('subjectEnabled').checked
   });
  } else {
   catalogue.subjects.push({
-   id,
-   name,
-   description:desc,
-   icon,
+   id:uniqueId(idFor(name)||'subject'),
+   name,description:desc,icon,
    enabled:$('subjectEnabled').checked,
+   builtin:false,
    tests:[]
   });
  }
@@ -713,10 +803,7 @@ $('saveSubject').onclick=async()=>{
 $('saveTest').onclick=async()=>{
  if(!authorized||!token)return;
 
- const subject=catalogue.subjects.find(
-  s=>s.id===$('testSubject').value
- );
-
+ const subject=catalogue.subjects.find(s=>s.id===$('testSubject').value);
  const title=$('testTitle').value.trim();
  const file=$('testFile').files[0];
  const editing=$('testId').value;
@@ -726,58 +813,42 @@ $('saveTest').onclick=async()=>{
   return;
  }
 
- let existingSubject=catalogue.subjects.find(
-  s=>s.tests.some(t=>t.id===editing)
- );
+ let oldSubject=catalogue.subjects.find(s=>s.tests.some(t=>t.id===editing));
+ let oldTest=oldSubject?.tests.find(t=>t.id===editing);
 
- let existing=existingSubject?.tests.find(
-  t=>t.id===editing
- );
-
- if(!file&&!existing) {
+ if(!file&&!oldTest) {
   alert('Choose an HTML or PDF file.');
   return;
  }
 
- if(existing&&existingSubject!==subject&&!file) {
-  alert('To move a test to another subject, upload its file again.');
+ if(oldTest&&oldSubject!==subject&&!file) {
+  alert('To move a test, upload its file again.');
   return;
  }
 
- let path=existing?.file||'';
- let type=existing?.type||'html';
+ let path=oldTest?.file||'';
+ let type=oldTest?.type||'html';
 
  try {
   if(file) {
    const ext=file.name.split('.').pop().toLowerCase();
-
    if(!['html','htm','pdf'].includes(ext))
     throw Error('Only HTML and PDF files are allowed.');
-
-   if(file.size>MAX_SIZE)
-    throw Error('File exceeds 8 MB.');
+   if(file.size>MAX_SIZE)throw Error('File exceeds 8 MB.');
 
    const base=idFor(file.name.replace(/\.[^.]+$/,''))||'test';
-
    path='UniversitySubjects/'+subject.id+'/'+base+'-'+
     Date.now().toString(36)+'.'+ext;
 
-   const bytes=new Uint8Array(await file.arrayBuffer());
-
    status('Uploading file to GitHub...');
-
-   await putFile(
-    path,
-    encodeBase64(bytes),
-    null,
-    'Upload '+file.name
-   );
+   await putFile(path,encodeBase64(new Uint8Array(await file.arrayBuffer())),
+    null,'Upload '+file.name);
 
    type=ext==='pdf'?'pdf':'html';
   }
 
   const item={
-   id:existing?.id||uniqueId('test'),
+   id:oldTest?.id||uniqueId('test'),
    title,
    description:$('testDescription').value.trim(),
    file:path,
@@ -785,29 +856,29 @@ $('saveTest').onclick=async()=>{
    enabled:$('testEnabled').checked
   };
 
-  if(existing)
-   existingSubject.tests=existingSubject.tests.filter(
-    t=>t.id!==editing
-   );
+  if(oldTest)
+   oldSubject.tests=oldSubject.tests.filter(t=>t.id!==editing);
 
   subject.tests.push(item);
 
   await publish('Publish '+title);
-
   resetTest();
-  $('testFile').value='';
 
  } catch(e) {
-  status(
-   'Save failed: '+e.message+
-   (file?'\nIf upload succeeded, its file may exist on GitHub without being listed.':''),
-   true
-  );
+  status('Save failed: '+e.message,true);
  }
 };
 
+$('resetSubject').onclick=resetSubject;
+$('resetTest').onclick=resetTest;
+$('subjectIcon').addEventListener('input',updateEmojiPreview);
+$('emojiSearch').addEventListener('input',renderEmojiGrid);
+
+renderEmojiCategories();
+renderEmojiGrid();
 verify().catch(e=>alert(e.message));
 </script>
 
 </body>
 </html>
+
