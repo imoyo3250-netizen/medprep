@@ -841,9 +841,10 @@
 </div>
 
 
-<!-- ================================
-     STUDY ROOM SELECTION POPUP
-================================ -->
+<!-- =========================================
+     DYNAMIC STUDY ROOMS
+     CONNECTED TO DISCUSSION ROOMS MANAGER
+========================================= -->
 
 <div id="studyRoomPopup"
      style="
@@ -859,6 +860,8 @@
 
     <div style="
         width:min(500px,100%);
+        max-height:85vh;
+        overflow-y:auto;
         background:#0b1d2d;
         border:1px solid #20bfe8;
         border-radius:18px;
@@ -880,102 +883,43 @@
             background:#10283a;
             color:white;
             font-size:24px;
-            cursor:pointer;
-            ">
+            cursor:pointer;">
             ×
         </button>
 
         <div style="text-align:center;">
 
-            <div style="
-                font-size:42px;
-                margin-bottom:10px;
-                ">
+            <div style="font-size:42px;margin-bottom:10px;">
                 🎥
             </div>
 
-            <h2 style="
-                color:white;
-                margin-bottom:8px;
-                ">
+            <h2 style="color:white;margin-bottom:8px;">
                 Choose a Study Room
             </h2>
 
-            <p style="
-                color:#9fb1bf;
-                margin-bottom:20px;
-                ">
+            <p style="color:#9fb1bf;margin-bottom:20px;">
                 Select a room to join the discussion.
             </p>
 
         </div>
 
+        <div id="dynamicStudyRooms">
+            <p style="text-align:center;color:#9fb1bf;">
+                Loading available rooms...
+            </p>
+        </div>
 
-        <!-- ROOM 1 -->
-
-        <button
-            onclick="joinMedStudyRoom('MedStudyHubRoom1')"
-            class="view-btn"
-            style="width:100%; margin-top:8px;">
-            🟢 Join Room 1 →
-        </button>
-
-
-        <!-- ROOM 2 -->
-
-        <button
-            onclick="joinMedStudyRoom('MedStudyHubRoom2')"
-            class="view-btn"
-            style="width:100%; margin-top:8px;">
-            🔵 Join Room 2 →
-        </button>
-
-
-        <!-- ROOM 3 -->
-
-        <button
-            onclick="joinMedStudyRoom('MedStudyHubRoom3')"
-            class="view-btn"
-            style="width:100%; margin-top:8px;">
-            🟣 Join Room 3 →
-        </button>
-
-
-        <!-- ROOM 4 -->
-
-        <button
-            onclick="joinMedStudyRoom('MedStudyHubRoom4')"
-            class="view-btn"
-            style="width:100%; margin-top:8px;">
-            🟠 Join Room 4 →
-        </button>
-
-
-        <!-- ROOM 5 -->
-
-        <button
-            onclick="joinMedStudyRoom('MedStudyHubRoom5')"
-            class="view-btn"
-            style="width:100%; margin-top:8px;">
-            🔴 Join Room 5 →
-        </button>
-
-
-        <!-- ROOM 6 -->
-
-        <button
-            onclick="joinMedStudyRoom('MedStudyHubRoom6')"
-            class="view-btn"
-            style="width:100%; margin-top:8px;">
-            🟡 Join Room 6 →
-        </button>
+        <p id="studyRoomStatus"
+           style="color:#9fb1bf;text-align:center;margin-top:15px;font-size:13px;">
+        </p>
 
     </div>
-
 </div>
 
-
 <script>
+
+const STUDY_ROOMS_CONFIG =
+    "./Announcements/University/discussion-rooms.json";
 
 function openStudyRooms() {
 
@@ -983,8 +927,9 @@ function openStudyRooms() {
         "studyRoomPopup"
     ).style.display = "flex";
 
-}
+    loadStudyRooms();
 
+}
 
 function closeStudyRooms() {
 
@@ -994,69 +939,162 @@ function closeStudyRooms() {
 
 }
 
+async function loadStudyRooms() {
 
-function joinMedStudyRoom(roomName) {
+    const container =
+        document.getElementById("dynamicStudyRooms");
 
-    /* Create a unique username */
-    var uniqueNumber =
+    const status =
+        document.getElementById("studyRoomStatus");
+
+    container.innerHTML = "";
+
+    status.textContent = "Loading rooms...";
+
+    try {
+
+        const response = await fetch(
+            STUDY_ROOMS_CONFIG + "?t=" + Date.now(),
+            { cache: "no-store" }
+        );
+
+        if (!response.ok) {
+            throw new Error("Could not load room settings.");
+        }
+
+        const config = await response.json();
+
+        if (
+            config.workspace !== "university" ||
+            !Array.isArray(config.rooms)
+        ) {
+            throw new Error("Invalid room configuration.");
+        }
+
+        const enabledRooms = config.rooms
+            .filter(room =>
+                room.enabled === true &&
+                room.archived !== true &&
+                room.roomKey
+            )
+            .sort((a, b) =>
+                (a.sortOrder || 0) - (b.sortOrder || 0)
+            );
+
+        if (enabledRooms.length === 0) {
+
+            container.innerHTML = `
+                <p style="
+                    color:#ffb5b5;
+                    text-align:center;
+                    padding:20px;">
+                    No discussion rooms are currently available.
+                </p>
+            `;
+
+            status.textContent = "";
+            return;
+        }
+
+        enabledRooms.forEach((room, index) => {
+
+            const button = document.createElement("button");
+
+            button.className = "view-btn";
+
+            button.style.width = "100%";
+            button.style.marginTop = "8px";
+
+            button.textContent =
+                "🎥 " + room.name + " →";
+
+            button.addEventListener("click", () => {
+
+                joinMedStudyRoom(
+                    room.roomKey,
+                    room.features || {},
+                    config.settings || {}
+                );
+
+            });
+
+            container.appendChild(button);
+
+        });
+
+        status.textContent =
+            enabledRooms.length + " available room(s)";
+
+    } catch (error) {
+
+        console.error("Study room loading error:", error);
+
+        container.innerHTML = `
+            <p style="
+                color:#ff9999;
+                text-align:center;
+                padding:15px;">
+                Could not load discussion rooms.
+                Please refresh and try again.
+            </p>
+        `;
+
+        status.textContent = "Room configuration error.";
+
+    }
+
+}
+
+function joinMedStudyRoom(roomName, features, settings) {
+
+    const uniqueNumber =
         Date.now().toString().slice(-6) +
         Math.floor(100 + Math.random() * 900);
 
-    var studentName =
-        "MedStudy Student " + uniqueNumber;
+    const prefix =
+        settings.studentNamePrefix || "MedStudy Student";
 
+    const studentName =
+        prefix + " " + uniqueNumber;
 
-    /* Create MiroTalk room URL */
+    const baseURL =
+        settings.mirotalkBaseUrl ||
+        "https://p2p.mirotalk.com/join";
 
-    var roomURL =
-        "https://p2p.mirotalk.com/join" +
+    const roomURL =
+        baseURL +
         "?room=" + encodeURIComponent(roomName) +
         "&name=" + encodeURIComponent(studentName) +
         "&avatar=0" +
-        "&audio=1" +
-        "&video=1" +
-        "&screen=1" +
-        "&chat=1" +
+        "&audio=" + (features.audio !== false ? "1" : "0") +
+        "&video=" + (features.video !== false ? "1" : "0") +
+        "&screen=" + (features.screen !== false ? "1" : "0") +
+        "&chat=" + (features.chat !== false ? "1" : "0") +
         "&hide=0" +
         "&notify=1" +
         "&duration=unlimited";
 
-
-    /* Open selected room */
-
-    window.open(
-        roomURL,
-        "_blank"
-    );
+    window.open(roomURL, "_blank");
 
 }
 
-
-/* Close popup when clicking outside */
-
 document.getElementById(
     "studyRoomPopup"
-).addEventListener(
-    "click",
-    function(event) {
+).addEventListener("click", function(event) {
 
-        if (
-            event.target ===
-            document.getElementById("studyRoomPopup")
-        ) {
-
-            closeStudyRooms();
-
-        }
-
+    if (event.target === this) {
+        closeStudyRooms();
     }
-);
 
+});
 </script>
 
 </div>
-
 </section>
+
+<!-- =========================================================
+     PHYSIOLOGY PAGE
+========================================================= -->
 
 
 <!-- =========================================================
