@@ -1,0 +1,105 @@
+{
+  "workspace": "university",
+  "version": 1,
+  "settings": {
+    "defaultAudio": true,
+    "defaultVideo": true,
+    "defaultScreenShare": true,
+    "defaultChat": true,
+    "showDescriptions": true,
+    "studentNamePrefix": "MedStudy Student",
+    "mirotalkBaseUrl": "https://p2p.mirotalk.com/join"
+  },
+  "rooms": [
+    {
+      "id": "room-1",
+      "name": "Room 1",
+      "roomKey": "MedStudyHubRoom1",
+      "description": "University discussion room",
+      "enabled": true,
+      "archived": false,
+      "sortOrder": 1,
+      "features": {
+        "audio": true,
+        "video": true,
+        "screen": true,
+        "chat": true
+      }
+    },
+    {
+      "id": "room-2",
+      "name": "Room 2",
+      "roomKey": "MedStudyHubRoom2",
+      "description": "University discussion room",
+      "enabled": true,
+      "archived": false,
+      "sortOrder": 2,
+      "features": {
+        "audio": true,
+        "video": true,
+        "screen": true,
+        "chat": true
+      }
+    },
+    {
+      "id": "room-3",
+      "name": "Room 3",
+      "roomKey": "MedStudyHubRoom3",
+      "description": "University discussion room",
+      "enabled": true,
+      "archived": false,
+      "sortOrder": 3,
+      "features": {
+        "audio": true,
+        "video": true,
+        "screen": true,
+        "chat": true
+      }
+    },
+    {
+      "id": "room-4",
+      "name": "Room 4",
+      "roomKey": "MedStudyHubRoom4",
+      "description": "University discussion room",
+      "enabled": true,
+      "archived": false,
+      "sortOrder": 4,
+      "features": {
+        "audio": true,
+        "video": true,
+        "screen": true,
+        "chat": true
+      }
+    },
+    {
+      "id": "room-5",
+      "name": "Room 5",
+      "roomKey": "MedStudyHubRoom5",
+      "description": "University discussion room",
+      "enabled": true,
+      "archived": false,
+      "sortOrder": 5,
+      "features": {
+        "audio": true,
+        "video": true,
+        "screen": true,
+        "chat": true
+      }
+    },
+    {
+      "id": "room-6",
+      "name": "Room 6",
+      "roomKey": "MedStudyHubRoom6",
+      "description": "University discussion room",
+      "enabled": true,
+      "archived": false,
+      "sortOrder": 6,
+      "features": {
+        "audio": true,
+        "video": true,
+        "screen": true,
+        "chat": true
+      }
+    }
+  ]
+}
