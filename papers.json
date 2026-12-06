@@ -40,6 +40,11 @@
     "type": ".html"
   },
   {
+    "title": "announcements manager",
+    "file": "announcements-manager.html",
+    "type": ".html"
+  },
+  {
     "title": "Cell 1",
     "file": "Cell_1.html",
     "type": ".html"
