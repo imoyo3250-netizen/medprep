@@ -3,12 +3,63 @@
   "workspace": "university",
   "subjects": [
     {
+      "id": "physiology",
+      "name": "Physiology",
+      "icon": "🫀",
+      "description": "Ganong-based physiology question bank.",
+      "enabled": true,
+      "builtin": true,
+      "page": "physiology",
+      "tests": []
+    },
+    {
+      "id": "anatomy",
+      "name": "Anatomy",
+      "icon": "🦴",
+      "description": "Gray's and Snell-based anatomy question bank.",
+      "enabled": true,
+      "builtin": true,
+      "page": "anatomy",
+      "tests": []
+    },
+    {
+      "id": "embryology",
+      "name": "Embryology",
+      "icon": "🧬",
+      "description": "Langman-based embryology question bank.",
+      "enabled": true,
+      "builtin": true,
+      "page": "embryology",
+      "tests": []
+    },
+    {
+      "id": "histology",
+      "name": "Histology",
+      "icon": "🔬",
+      "description": "Junqueira-based histology question bank.",
+      "enabled": true,
+      "builtin": true,
+      "page": "histology",
+      "tests": []
+    },
+    {
       "id": "spot-test-mxbzk1z9-8xa0k",
       "name": "spot test",
-      "description": "spot tests",
       "icon": "📚",
+      "description": "spot tests",
       "enabled": true,
-      "tests": []
+      "builtin": false,
+      "page": null,
+      "tests": [
+        {
+          "id": "test-mxc05ymj-x3lkb",
+          "title": "mm",
+          "description": "mmm",
+          "file": "UniversitySubjects/spot-test-mxbzk1z9-8xa0k/upper-limb-final-2-snell-true-false-mxc05wjl.html",
+          "type": "html",
+          "enabled": true
+        }
+      ]
     }
   ]
 }
