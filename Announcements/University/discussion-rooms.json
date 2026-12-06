@@ -12,11 +12,11 @@
   },
   "rooms": [
     {
-      "id": "room-1",
-      "name": "Room 1",
-      "roomKey": "MedStudyHubRoom1",
+      "id": "room-2",
+      "name": "Room 2",
+      "roomKey": "MedStudyHubRoom2",
       "description": "University discussion room",
-      "enabled": false,
+      "enabled": true,
       "archived": false,
       "sortOrder": 2,
       "features": {
@@ -27,11 +27,11 @@
       }
     },
     {
-      "id": "room-2",
-      "name": "Room 2",
-      "roomKey": "MedStudyHubRoom2",
+      "id": "room-1",
+      "name": "Room 1",
+      "roomKey": "MedStudyHubRoom1",
       "description": "University discussion room",
-      "enabled": true,
+      "enabled": false,
       "archived": false,
       "sortOrder": 1,
       "features": {
