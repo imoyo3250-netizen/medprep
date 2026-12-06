@@ -10,7 +10,16 @@
       "enabled": true,
       "builtin": true,
       "page": "physiology",
-      "tests": []
+      "tests": [
+        {
+          "id": "test-mxc094iy-95g30",
+          "title": "mm",
+          "description": "mm",
+          "file": "UniversitySubjects/physiology/upper-limb-final-2-snell-true-false-mxc092fb.html",
+          "type": "html",
+          "enabled": true
+        }
+      ]
     },
     {
       "id": "anatomy",
