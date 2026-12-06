@@ -1,0 +1,41 @@
+[
+  {
+    "id": "msg-1796562049930",
+    "workspace": "university",
+    "type": "announcement",
+    "title": "mm",
+    "message": "mmmm",
+    "buttonText": "",
+    "buttonUrl": "",
+    "startAt": "2026-12-06T15:00",
+    "endAt": "2026-12-07T15:00",
+    "displayMode": "once",
+    "enabled": true,
+    "socialEnabled": true,
+    "social": {
+      "whatsapp": {
+        "url": "",
+        "enabled": true
+      },
+      "tiktok": {
+        "url": "",
+        "enabled": true
+      },
+      "youtube": {
+        "url": "",
+        "enabled": false
+      },
+      "instagram": {
+        "url": "",
+        "enabled": false
+      },
+      "facebook": {
+        "url": "",
+        "enabled": false
+      }
+    },
+    "createdAt": "2026-12-06T13:00:49.930Z",
+    "updatedAt": "2026-12-06T13:00:49.930Z",
+    "image": "https://imoyo3250-netizen.github.io/medprep/Announcements/University/images/1796562049932-WhatsApp_Image_2026-11-01_at_11.29.23_PM.jpg"
+  }
+]
