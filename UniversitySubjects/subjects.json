@@ -8,16 +8,7 @@
       "description": "spot tests",
       "icon": "📚",
       "enabled": true,
-      "tests": [
-        {
-          "id": "test-mxbzm8my-w0k5r",
-          "title": "cc",
-          "description": "s",
-          "file": "UniversitySubjects/spot-test-mxbzk1z9-8xa0k/fmhs-icdl-in-class-mxbzm6uo.pdf",
-          "type": "pdf",
-          "enabled": true
-        }
-      ]
+      "tests": []
     }
   ]
 }
