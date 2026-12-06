@@ -3,81 +3,76 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#123b70">
-<title>MedStudy Hub — Professor Dashboard</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#020712">
+<title>Study Hub Zim — Examination Management</title>
 
 <style>
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  padding: 16px;
-  background: #f3f7fc;
-  color: #172b46;
-  font-family: system-ui, Arial, sans-serif;
+:root{
+ --bg:#020712;--panel:#071421;--line:#1685bd;
+ --cyan:#12d9ed;--blue:#087cff;--muted:#9bb0c5;
+ --white:#f5fbff;--green:#38d99b;--red:#ff6262;
 }
-
-main { max-width: 1050px; margin: auto; }
-
-.panel, .exam {
-  background: white;
-  border: 1px solid #dce6f2;
-  border-radius: 15px;
-  padding: 16px;
-  margin: 12px 0;
+*{box-sizing:border-box}
+body{
+ margin:0;padding:14px;min-height:100vh;
+ background:radial-gradient(ellipse at 50% -15%,#082b49 0,#020812 45%,#000 100%);
+ color:var(--white);font-family:Arial,Helvetica,sans-serif;
 }
-
-h1 { font-size: 30px; margin-top: 4px; }
-h2 { font-size: 20px; }
-
-.muted, .meta { color: #617087; }
-.meta { font-size: 13px; line-height: 1.8; }
-
-.row {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  align-items: center;
+main{max-width:1100px;margin:auto}
+.panel,.exam{
+ background:linear-gradient(145deg,#071a2a,#020a12);
+ border:1px solid var(--line);border-radius:13px;
+ padding:17px;margin:12px 0;
+ box-shadow:0 0 12px #008cff18;
 }
-
-.status {
-  padding: 12px;
-  border-radius: 9px;
-  background: #edf3fa;
-  margin: 12px 0;
-  overflow-wrap: anywhere;
+h1{font-size:clamp(21px,3vw,30px);margin:4px 0 8px}
+h2{font-size:19px;margin:10px 0}
+.muted,.meta{color:var(--muted)}
+.meta{font-size:13px;line-height:1.9;overflow-wrap:anywhere}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.status{
+ padding:12px;border-radius:9px;background:#10263a;
+ border:1px solid #164b70;margin:12px 0;overflow-wrap:anywhere;
+ color:#c9eaff;
 }
-
-.error { background: #fff0ef; color: #b42318; }
-.ok { background: #eaf8f0; color: #18794e; }
-
-button, a.btn {
-  display: inline-block;
-  padding: 11px 14px;
-  border: 0;
-  border-radius: 9px;
-  font: inherit;
-  font-weight: 700;
-  text-decoration: none;
-  cursor: pointer;
-  margin: 4px 4px 4px 0;
+.error{background:#3b1015;color:#ffc5c5;border-color:#9b303b}
+.ok{background:#0b3327;color:#b7ffdb;border-color:#197b52}
+button,a.btn{
+ display:inline-block;padding:11px 14px;
+ border:1px solid transparent;border-radius:9px;
+ font:inherit;font-weight:700;text-decoration:none;
+ cursor:pointer;margin:4px 4px 4px 0;
 }
-
-.primary { background: #1675d1; color: white; }
-.secondary { background: #eaf2fc; color: #123b70; }
-.light { background: #f0f3f8; color: #172b46; }
-
-.pill {
-  display: inline-block;
-  background: #edf3fa;
-  padding: 4px 8px;
-  border-radius: 99px;
-  font-size: 12px;
-  font-weight: 700;
+button:disabled{opacity:.5;cursor:not-allowed}
+.primary{background:linear-gradient(90deg,#075bcb,#087cff);color:white;border-color:#168dff}
+.secondary{background:#102b43;color:#eaf7ff;border-color:#24648b}
+.light{background:#0a1b2b;color:#eaf7ff;border-color:#245675}
+.pill{
+ display:inline-block;background:#0c2b43;color:#8deaff;
+ border:1px solid #17618c;padding:5px 9px;
+ border-radius:99px;font-size:12px;font-weight:700;
 }
-
-code { overflow-wrap: anywhere; }
+.exam{transition:.18s}
+.exam:hover{border-color:#42dfff;box-shadow:0 0 13px #00aaff33}
+.exam h2{font-size:19px}
+.workspace-label{
+ display:inline-flex;gap:8px;align-items:center;
+ padding:8px 12px;border:1px solid #1685bd;
+ background:#08233a;border-radius:20px;color:#7feaff;
+ font-weight:bold;font-size:12px;margin:8px 0;
+}
+.empty{
+ padding:20px;border:1px dashed #245675;
+ border-radius:10px;text-align:center;color:var(--muted);
+}
+#status strong{color:#b7ffdb}
+code{overflow-wrap:anywhere;color:#8deaff}
+@media(max-width:550px){
+ body{padding:7px}
+ .panel,.exam{padding:12px}
+ button,a.btn{padding:10px;font-size:12px}
+}
 </style>
 </head>
 
@@ -85,40 +80,50 @@ code { overflow-wrap: anywhere; }
 <main>
 
 <header class="panel">
-  <h1>🩺 Professor Dashboard</h1>
-  <p id="identity" class="muted">Checking professor access…</p>
+ <h1>🎓 Examination Management</h1>
 
-  <div class="row">
-    <a class="btn primary" href="./professor-pdf-import.html">
-      ＋ Import PDF exam
-    </a>
+ <div class="workspace-label">
+  🎓 UNIVERSITY WORKSPACE
+ </div>
 
-    <button class="light" onclick="loadExams()">
-      Refresh exams
-    </button>
+ <p id="identity" class="muted">Checking administrator access…</p>
 
-    <button class="light" onclick="signOut()">
-      Sign out
-    </button>
-  </div>
+ <div class="row">
+  <a class="btn primary"
+   href="./professor-pdf-import.html?workspace=university">
+   ＋ Import Examination
+  </a>
 
-  <div id="status" class="status" role="status">
-    Loading…
-  </div>
+  <button class="light" onclick="loadExams()">
+   ↻ Refresh Examinations
+  </button>
+
+  <button class="light" onclick="signOut()">
+   Sign Out
+  </button>
+
+  <a class="btn light"
+   href="https://imoyo3250-netizen.github.io/studyhub-launcher/admin-dashboard.html">
+   ← Admin Dashboard
+  </a>
+ </div>
+
+ <div id="status" class="status" role="status">
+  Checking access…
+ </div>
 </header>
 
 <section class="panel">
-  <h2>Your exams</h2>
-  <p class="muted">
-    Review your exam questions before publishing.
-    Publishing generates an access code for students.
-    Secure exam-taking and server-side marking must be
-    completed separately before using this for real examinations.
-  </p>
+ <h2>📚 University Examinations</h2>
 
-  <div id="exams">
-    <p class="muted">Loading exams…</p>
-  </div>
+ <p class="muted">
+  Review examinations, question counts and settings.
+  Publish reviewed examinations to generate student access codes.
+ </p>
+
+ <div id="exams">
+  <div class="empty">Loading examinations…</div>
+ </div>
 </section>
 
 </main>
@@ -126,261 +131,299 @@ code { overflow-wrap: anywhere; }
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
-const db = window.supabase.createClient(
-  "https://igxmvgcqpcngkzrppqms.supabase.co",
-  "sb_publishable_EtS5E2K4bnibaqkZSoTQiQ_SQCUf6-b",
-  {
-    auth: {
-      storage: window.sessionStorage,
-      persistSession: true,
-      autoRefreshToken: true,
-      detectSessionInUrl: true
-    }
+"use strict";
+
+const db=window.supabase.createClient(
+ "https://igxmvgcqpcngkzrppqms.supabase.co",
+ "sb_publishable_EtS5E2K4bnibaqkZSoTQiQ_SQCUf6-b",
+ {
+  auth:{
+   storage:window.sessionStorage,
+   persistSession:true,
+   autoRefreshToken:true,
+   detectSessionInUrl:true
   }
+ }
 );
 
-const $ = id => document.getElementById(id);
-let user = null;
-let profile = null;
+const $=id=>document.getElementById(id);
 
-function say(message, type = "") {
-  $("status").textContent = message;
-  $("status").className = "status " + type;
+let user=null;
+let profile=null;
+let loading=false;
+
+function say(message,type=""){
+ $("status").textContent=message;
+ $("status").className="status "+type;
 }
 
-function esc(value) {
-  return String(value ?? "").replace(/[&<>"']/g, c => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  }[c]));
+function esc(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ }[c]));
 }
 
-async function init() {
-  const { data: { session }, error } = await db.auth.getSession();
+async function init(){
+ try{
+  const {data:{session},error}=await db.auth.getSession();
 
-  if (error || !session) {
-    location.replace("./medstudy.html");
-    return;
+  if(error||!session){
+   location.replace(
+    "https://imoyo3250-netizen.github.io/studyhub-launcher/login.html?mode=admin"
+   );
+   return;
   }
 
-  const { data, error: profileError } = await db
-    .from("profiles")
-    .select("username, role")
-    .eq("id", session.user.id)
-    .maybeSingle();
+  const {data,error:profileError}=await db
+   .from("profiles")
+   .select("username,role")
+   .eq("id",session.user.id)
+   .maybeSingle();
 
-  if (
-    profileError ||
-    !data ||
-    !["admin", "professor", "administrator"].includes(
-      String(data.role || "").toLowerCase()
-    )
-  ) {
-    say("Access denied: professor/admin account required.", "error");
-    return;
+  const allowedRoles=[
+   "admin","professor","administrator","master_admin","lecturer"
+  ];
+
+  if(
+   profileError||
+   !data||
+   !allowedRoles.includes(String(data.role||"").toLowerCase())
+  ){
+   say("Access denied. Administrator or professor access is required.","error");
+   await db.auth.signOut();
+   return;
   }
 
-  user = session.user;
-  profile = data;
+  user=session.user;
+  profile=data;
 
-  $("identity").textContent =
-    (profile.username || user.email) + " · " + profile.role;
+  $("identity").textContent=
+   (profile.username||user.email)+" · "+profile.role;
 
-  say("Professor access verified.", "ok");
+  say("Administrator access verified.","ok");
+
   await loadExams();
+
+ }catch(error){
+  say("Access verification failed: "+error.message,"error");
+ }
 }
 
-async function loadExams() {
-  if (!user) return;
+async function loadExams(){
+ if(!user||loading)return;
 
-  say("Loading your exams…");
+ loading=true;
+ say("Loading University examinations…");
 
-  const { data, error } = await db
-    .from("exams")
-    .select(
-      "id,title,subject,topic,question_type,negative_marking,duration_minutes,max_attempts,is_published,created_at"
-    )
-    .eq("created_by", user.id)
-    .order("created_at", { ascending: false });
+ try{
+  const {data,error}=await db
+   .from("exams")
+   .select(
+    "id,title,subject,topic,question_type,negative_marking,duration_minutes,max_attempts,is_published,created_at"
+   )
+   .eq("created_by",user.id)
+   .order("created_at",{ascending:false});
 
-  if (error) {
-    say("Could not load exams: " + error.message, "error");
-    return;
+  if(error){
+   say("Could not load examinations: "+error.message,"error");
+   return;
   }
 
-  if (!data || data.length === 0) {
-    $("exams").innerHTML =
-      '<p class="muted">No exams found. Import a PDF exam to begin.</p>';
-    say("No exams found for this account.");
-    return;
+  if(!data||data.length===0){
+   $("exams").innerHTML=
+    '<div class="empty">No examinations found. Import a PDF examination to begin.</div>';
+   say("No examinations found for this account.");
+   return;
   }
 
-  const exams = await Promise.all(data.map(async exam => {
-    const { count, error: qError } = await db
-      .from("exam_questions")
-      .select("id", { count: "exact", head: true })
-      .eq("exam_id", exam.id);
+  const exams=await Promise.all(data.map(async exam=>{
+   const {count,error:qError}=await db
+    .from("exam_questions")
+    .select("id",{count:"exact",head:true})
+    .eq("exam_id",exam.id);
 
-    return {
-      ...exam,
-      questionCount: count,
-      questionError: qError?.message
-    };
+   return {
+    ...exam,
+    questionCount:count,
+    questionError:qError?.message
+   };
   }));
 
-  $("exams").innerHTML = exams.map(exam => `
-    <article class="exam">
-      <div class="row">
-        <span class="pill">
-          ${exam.is_published ? "Published" : "Draft"}
-        </span>
-        <span class="pill">${esc(exam.question_type)}</span>
-      </div>
+  $("exams").innerHTML=exams.map(exam=>`
+   <article class="exam">
 
-      <h2>${esc(exam.title)}</h2>
+    <div class="row">
+     <span class="pill">
+      ${exam.is_published?"PUBLISHED":"DRAFT"}
+     </span>
+     <span class="pill">${esc(exam.question_type)}</span>
+     ${exam.negative_marking
+      ?'<span class="pill">NEGATIVE MARKING</span>'
+      :''}
+    </div>
 
-      <div class="meta">
-        Subject: ${esc(exam.subject || "—")}<br>
-        Topic: ${esc(exam.topic || "—")}<br>
-        Questions: ${exam.questionCount ?? "unknown"}<br>
-        Duration: ${esc(exam.duration_minutes)} minutes<br>
-        Attempts allowed: ${esc(exam.max_attempts)}<br>
-        Negative marking: ${exam.negative_marking ? "On" : "Off"}<br>
-        Created: ${esc(new Date(exam.created_at).toLocaleString())}<br>
-        Exam ID: ${esc(exam.id)}
-        ${exam.questionError
-          ? "<br>Question count unavailable: " + esc(exam.questionError)
-          : ""}
-      </div>
+    <h2>${esc(exam.title)}</h2>
 
-      <div class="row">
-        ${!exam.is_published
-          ? `<button class="primary"
-               onclick="publishExam('${exam.id}')">
-               Publish exam
-             </button>`
-          : `<button class="secondary"
-               onclick="unpublishExam('${exam.id}')">
-               Return to draft
-             </button>`}
+    <div class="meta">
+     <strong>Subject:</strong> ${esc(exam.subject||"—")}<br>
+     <strong>Topic:</strong> ${esc(exam.topic||"—")}<br>
+     <strong>Questions:</strong> ${exam.questionCount??"Unknown"}<br>
+     <strong>Duration:</strong> ${esc(exam.duration_minutes)} minutes<br>
+     <strong>Maximum attempts:</strong> ${esc(exam.max_attempts)}<br>
+     <strong>Negative marking:</strong> ${exam.negative_marking?"On":"Off"}<br>
+     <strong>Created:</strong> ${esc(new Date(exam.created_at).toLocaleString())}<br>
+     <strong>Exam ID:</strong> <code>${esc(exam.id)}</code>
+     ${exam.questionError
+      ?"<br>Question count unavailable: "+esc(exam.questionError)
+      :""}
+    </div>
 
-        <button class="light"
-          onclick="copyId('${exam.id}')">
-          Copy exam ID
-        </button>
-      </div>
-    </article>
+    <div class="row">
+     ${!exam.is_published
+      ?`<button class="primary"
+          onclick="publishExam('${esc(exam.id)}')">
+          🚀 Publish Examination
+        </button>`
+      :`<button class="secondary"
+          onclick="unpublishExam('${esc(exam.id)}')">
+          ↩ Return to Draft
+        </button>`}
+
+     <button class="light"
+      onclick="copyId('${esc(exam.id)}')">
+      Copy Exam ID
+     </button>
+    </div>
+
+   </article>
   `).join("");
 
-  say(exams.length + " exam(s) loaded.", "ok");
+  say(exams.length+" examination(s) loaded successfully.","ok");
+
+ }catch(error){
+  say("Error loading examinations: "+error.message,"error");
+ }finally{
+  loading=false;
+ }
 }
 
-async function publishExam(id) {
-  if (!user) {
-    say("Please sign in again.", "error");
-    return;
+async function publishExam(id){
+ if(!user){
+  say("Please sign in again.","error");
+  return;
+ }
+
+ if(!confirm(
+  "Publish this examination and generate a student access code? Only continue after reviewing all questions."
+ ))return;
+
+ say("Publishing examination and generating access code…");
+
+ const {data,error}=await db.rpc(
+  "publish_exam_with_access_code",
+  {p_exam_id:id}
+ );
+
+ if(error){
+  say("Publishing failed: "+error.message,"error");
+  return;
+ }
+
+ const result=Array.isArray(data)?data[0]:data;
+
+ if(!result||!result.generated_code){
+  say("No access code was returned. Check the database publishing function.","error");
+  await loadExams();
+  return;
+ }
+
+ const code=result.generated_code;
+
+ await loadExams();
+
+ $("status").replaceChildren();
+
+ const heading=document.createElement("strong");
+ heading.textContent="Examination published successfully!";
+
+ const details=document.createElement("p");
+ details.textContent="Examination: "+(result.exam_title||"");
+
+ const label=document.createElement("p");
+ label.textContent="Student access code:";
+
+ const display=document.createElement("h2");
+ display.textContent=code;
+ display.style.fontSize="28px";
+ display.style.letterSpacing="3px";
+
+ const copyButton=document.createElement("button");
+ copyButton.className="primary";
+ copyButton.textContent="Copy Access Code";
+
+ copyButton.onclick=async()=>{
+  try{
+   await navigator.clipboard.writeText(code);
+   say("Access code copied successfully.","ok");
+  }catch{
+   say("Access code: "+code,"ok");
   }
+ };
 
-  if (!confirm(
-    "Publish this exam and generate a student access code? " +
-    "Only continue after reviewing the questions."
-  )) return;
+ $("status").append(heading,details,label,display,copyButton);
+ $("status").className="status ok";
+}
 
-  say("Publishing exam and generating access code…");
+async function unpublishExam(id){
+ if(!user)return;
 
-  const { data, error } = await db.rpc(
-    "publish_exam_with_access_code",
-    { p_exam_id: id }
+ if(!confirm("Return this examination to draft?"))return;
+
+ say("Updating examination…");
+
+ const {error}=await db
+  .from("exams")
+  .update({is_published:false})
+  .eq("id",id)
+  .eq("created_by",user.id);
+
+ if(error){
+  say("Update failed: "+error.message,"error");
+  return;
+ }
+
+ say("Examination returned to draft.","ok");
+ await loadExams();
+}
+
+async function copyId(id){
+ try{
+  await navigator.clipboard.writeText(id);
+  say("Examination ID copied.","ok");
+ }catch{
+  say("Examination ID: "+id);
+ }
+}
+
+async function signOut(){
+ await db.auth.signOut({scope:"global"});
+
+ location.replace(
+  "https://imoyo3250-netizen.github.io/studyhub-launcher/index.html"
+ );
+}
+
+db.auth.onAuthStateChange(event=>{
+ if(event==="SIGNED_OUT"){
+  location.replace(
+   "https://imoyo3250-netizen.github.io/studyhub-launcher/login.html?mode=admin"
   );
-
-  if (error) {
-    say("Publishing failed: " + error.message, "error");
-    return;
-  }
-
-  const result = Array.isArray(data) ? data[0] : data;
-
-  if (!result || !result.generated_code) {
-    say("No access code returned. Check the database function.", "error");
-    await loadExams();
-    return;
-  }
-
-  const code = result.generated_code;
-
-  await loadExams();
-
-  $("status").innerHTML = "";
-
-  const heading = document.createElement("strong");
-  heading.textContent = "Exam published successfully!";
-
-  const details = document.createElement("p");
-  details.textContent = "Exam: " + result.exam_title;
-
-  const label = document.createElement("p");
-  label.textContent = "Student access code:";
-
-  const display = document.createElement("h2");
-  display.textContent = code;
-  display.style.fontSize = "28px";
-  display.style.letterSpacing = "3px";
-
-  const copyButton = document.createElement("button");
-  copyButton.className = "primary";
-  copyButton.textContent = "Copy access code";
-
-  copyButton.onclick = async () => {
-    try {
-      await navigator.clipboard.writeText(code);
-      say("Access code copied.", "ok");
-    } catch {
-      say("Access code: " + code, "ok");
-    }
-  };
-
-  $("status").append(heading, details, label, display, copyButton);
-  $("status").className = "status ok";
-}
-
-async function unpublishExam(id) {
-  if (!user) return;
-
-  if (!confirm("Return this exam to draft?")) return;
-
-  say("Updating exam…");
-
-  const { error } = await db
-    .from("exams")
-    .update({ is_published: false })
-    .eq("id", id)
-    .eq("created_by", user.id);
-
-  if (error) {
-    say("Update failed: " + error.message, "error");
-    return;
-  }
-
-  say("Exam returned to draft.", "ok");
-  await loadExams();
-}
-
-async function copyId(id) {
-  try {
-    await navigator.clipboard.writeText(id);
-    say("Exam ID copied.", "ok");
-  } catch {
-    say("Exam ID: " + id);
-  }
-}
-
-async function signOut() {
-  await db.auth.signOut();
-  location.replace("./medstudy.html");
-}
+ }
+});
 
 init();
 </script>
