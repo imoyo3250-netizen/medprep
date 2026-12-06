@@ -16,7 +16,7 @@
       "name": "Room 1",
       "roomKey": "MedStudyHubRoom1",
       "description": "University discussion room",
-      "enabled": true,
+      "enabled": false,
       "archived": false,
       "sortOrder": 1,
       "features": {
