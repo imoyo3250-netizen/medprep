@@ -106,7 +106,7 @@
       "name": "mm",
       "roomKey": "mm2334",
       "description": "mm",
-      "enabled": true,
+      "enabled": false,
       "archived": false,
       "sortOrder": 7,
       "features": {
