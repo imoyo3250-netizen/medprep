@@ -7,20 +7,113 @@
 
     <title>MedStudy Hub</title>
     <head>
-<link rel="manifest" href="manifest.json">
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>MedStudy Hub</title>
-
-<!-- NEW UNIVERSITY PROTECTION CODE GOES HERE -->
-
+<!-- UNIVERSITY LOGIN AND SUBSCRIPTION PROTECTION -->
 <style>
-    * {
-        box-sizing: border-box;
-        margin: 0;
-        padding: 0;
+body {
+    visibility: hidden;
+}
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+(async function () {
+    const LOGIN_URL =
+    "https://imoyo3250-netizen.github.io/studyhub-launcher/login.html?level=University";
+
+    function login() {
+        window.location.replace(LOGIN_URL);
     }
+
+    try {
+        const client = window.supabase.createClient(
+            "https://igxmvgcqpcngkzrppqms.supabase.co",
+            "sb_publishable_EtS5E2K4bnibaqkZSoTQiQ_SQCUf6-b",
+            {
+                auth: {
+                    storage: window.sessionStorage,
+                    persistSession: true,
+                    autoRefreshToken: true,
+                    detectSessionInUrl: true
+                }
+            }
+        );
+
+        const { data, error } = await client.auth.getSession();
+
+        if (error || !data.session) {
+            login();
+            return;
+        }
+
+        const { data: profile, error: profileError } =
+            await client.from("profiles")
+            .select("role, education_level, account_status")
+            .eq("id", data.session.user.id)
+            .maybeSingle();
+
+        if (profileError || !profile) {
+            login();
+            return;
+        }
+
+        const role = String(profile.role || "").toLowerCase();
+        const status = String(profile.account_status || "active").toLowerCase();
+
+        const admins = [
+            "admin", "administrator", "master_admin",
+            "professor", "lecturer"
+        ];
+
+        const isAdmin = admins.includes(role);
+
+        if (
+            status === "suspended" ||
+            status === "rejected" ||
+            status === "pending"
+        ) {
+            login();
+            return;
+        }
+
+        if (!isAdmin) {
+            if (
+                role !== "student" ||
+                profile.education_level !== "University"
+            ) {
+                login();
+                return;
+            }
+        }
+
+        const { data: access, error: accessError } =
+            await client.functions.invoke("subscription-access", {
+                body: { area_key: "university" }
+            });
+
+        if (accessError || !access || access.allowed !== true) {
+            login();
+            return;
+        }
+
+        function reveal() {
+            document.body.style.visibility = "visible";
+        }
+
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", reveal, { once: true });
+        } else {
+            reveal();
+        }
+
+    } catch (error) {
+        console.error("University access error:", error);
+        login();
+    }
+})();
+</script>
+<!-- END UNIVERSITY PROTECTION -->
 
     <style>
         * {
