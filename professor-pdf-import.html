@@ -216,11 +216,52 @@ button:disabled{opacity:.55;cursor:not-allowed}
    <input id="maxAttempts" type="number" min="1" value="1">
   </div>
   <div>
-   <label>Negative marking</label>
+   
+    <label>Negative marking</label>
    <select id="negative">
     <option value="true">On (−1 wrong; +1 correct)</option>
     <option value="false">Off</option>
    </select>
+  </div>
+ </div>
+
+ <div id="competitionSchedule" class="panel hidden">
+  <h3>Competition Schedule</h3>
+
+  <div class="grid">
+   <div>
+    <label>Education Level</label>
+    <select id="educationLevel">
+     <option value="A-Level">A-Level</option>
+     <option value="O-Level">O-Level</option>
+    </select>
+   </div>
+
+   <div>
+    <label>Registration Opens</label>
+    <input id="registrationOpensAt" type="datetime-local">
+   </div>
+
+   <div>
+    <label>Registration Closes</label>
+    <input id="registrationClosesAt" type="datetime-local">
+   </div>
+
+   <div>
+    <label>Competition Starts</label>
+    <input id="competitionStartsAt" type="datetime-local">
+   </div>
+
+   <div>
+    <label>Competition Ends</label>
+    <input id="competitionEndsAt" type="datetime-local">
+   </div>
+
+   <div>
+    <label>Prize (Optional)</label>
+    <input id="competitionPrize" type="text"
+     placeholder="e.g. USD 100">
+   </div>
   </div>
  </div>
 
@@ -314,6 +355,7 @@ if(competitionMode){
  $("subject").placeholder="e.g. Biology";
  $("topic").placeholder="Optional competition topic";
  $("roundPreview").classList.remove("hidden");
+   $("competitionSchedule").classList.remove("hidden");
 
  $("mainActions").classList.add("hidden");
  $("githubPanel").classList.add("hidden");
@@ -706,7 +748,8 @@ async function saveExam(){
 
  say("Creating examination as a draft…");
 
- let generatedTitle=$("examTitle").value.trim();
+  let generatedTitle=$("examTitle").value.trim();
+ let competitionDetails=null;
 
  if(competitionMode){
   try{
@@ -714,10 +757,52 @@ async function saveExam(){
 
    if(!subject)throw Error("Enter the competition subject.");
 
+   const readDate=(id)=>{
+    const value=$(id).value;
+
+    if(!value)throw Error("Please complete all competition dates.");
+
+    const date=new Date(value);
+
+    if(Number.isNaN(date.getTime())){
+     throw Error("One of the competition dates is invalid.");
+    }
+
+    return date.toISOString();
+   };
+
+   competitionDetails={
+    education_level:$("educationLevel").value,
+    subject:subject,
+    registration_opens_at:readDate("registrationOpensAt"),
+    registration_closes_at:readDate("registrationClosesAt"),
+    competition_starts_at:readDate("competitionStartsAt"),
+    competition_ends_at:readDate("competitionEndsAt"),
+    prize:$("competitionPrize").value.trim()||null
+   };
+
+   const opens=new Date(competitionDetails.registration_opens_at);
+   const closes=new Date(competitionDetails.registration_closes_at);
+   const starts=new Date(competitionDetails.competition_starts_at);
+   const ends=new Date(competitionDetails.competition_ends_at);
+
+   if(closes<=opens){
+    throw Error("Registration closing must be after registration opening.");
+   }
+
+   if(closes>starts){
+    throw Error("Registration must close before or when the competition starts.");
+   }
+
+   if(ends<=starts){
+    throw Error("Competition ending must be after competition starting.");
+   }
+
    generatedTitle=await getNextCompetitionTitle(subject);
    $("examTitle").value=generatedTitle;
+
   }catch(error){
-   say("Could not determine the next competition round: "+error.message,"error");
+   say("Competition details error: "+error.message,"error");
    return;
   }
  }
