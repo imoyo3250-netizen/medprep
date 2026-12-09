@@ -1,113 +1,210 @@
+
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#123b70">
-<title>MedStudy Hub — Student Exams</title>
+<meta name="theme-color" content="#07152b">
+<title>My Registered Exams — Study Hub Zim</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f3f7fc;color:#172b46;font-family:system-ui,Arial,sans-serif}
-main{max-width:850px;margin:auto;padding:20px}
-.panel,.exam{background:#fff;border:1px solid #dce6f2;border-radius:16px;padding:18px;margin:14px 0}
-h1{font-size:clamp(27px,5vw,38px);margin:0 0 8px}
-p{line-height:1.55}
-.muted{color:#617087}
-label{display:block;font-weight:700;margin:14px 0 6px}
-input{width:100%;padding:13px;border:1px solid #b9c8da;border-radius:10px;font:inherit}
-button,.btn{display:inline-block;border:0;border-radius:10px;padding:12px 16px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
-.primary{background:#1675d1;color:#fff}
-.light{background:#eaf2fc;color:#123b70}
-.status{padding:12px;border-radius:10px;background:#edf3fa;margin-top:14px;overflow-wrap:anywhere}
-.error{background:#fff0ef;color:#b42318}
-.ok{background:#eaf8f0;color:#18794e}
-.exam h2{margin:0 0 6px;font-size:20px}
-.hidden{display:none}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at top,#164778,#061326 70%);color:#f4f8ff;font-family:Arial,sans-serif}
+main{width:min(900px,100%);margin:auto;padding:22px}
+header,.panel,.exam{background:#0b1d35;border:1px solid #294d72;border-radius:17px;padding:20px;margin:16px 0}
+h1{font-size:clamp(27px,6vw,40px);margin:0 0 8px}
+h2{margin:0 0 10px}
+p{line-height:1.55;color:#c8d7eb}
+.muted{color:#9eb2ca}
+button,.btn{display:inline-block;padding:12px 16px;border:0;border-radius:10px;font-weight:bold;text-decoration:none;cursor:pointer}
+.primary{background:#36a3ff;color:#04172a}
+.secondary{background:#1d3857;color:white}
+.exam{background:#102945}
+.code{font-family:monospace;font-size:20px;letter-spacing:2px;color:#8bd0ff;overflow-wrap:anywhere}
+.tag{display:inline-block;padding:6px 10px;border-radius:20px;background:#1d3857;color:#cde8ff;font-size:13px;font-weight:bold}
+.live{background:#124b35;color:#9ff0c4}
+.closed{background:#4a2930;color:#ffc3c3}
+.status{padding:13px;border:1px solid #355d83;border-radius:10px;background:#08172a;overflow-wrap:anywhere}
+.error{color:#ffc3c3}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .small{font-size:13px}
 </style>
 </head>
 <body>
 <main>
-  <header class="panel">
-    <h1>📝 Student Exams</h1>
-    <p class="muted">Enter the exam access code supplied by your lecturer. Each published exam should have its own code.</p>
-    <a class="btn light" href="./index.html">← Back to MedStudy Hub</a>
-  </header>
+<header>
+<h1>📚 My Registered Exams</h1>
+<p>View your registered competitions, check schedules and enter your exam when it opens.</p>
+<div class="row">
+<a class="btn secondary" href="./index.html">← Homepage</a>
+<button class="primary" id="refreshBtn">Refresh exams</button>
+</div>
+</header>
 
-  <section class="panel">
-    <h2>Access an exam</h2>
-    <form id="codeForm">
-      <label for="accessCode">Exam access code</label>
-      <input id="accessCode" name="accessCode" autocomplete="off" autocapitalize="characters" maxlength="32" placeholder="Enter code from your lecturer" required>
-      <button class="primary" type="submit" style="margin-top:12px">Verify code</button>
-    </form>
-    <div id="status" class="status" role="status">Enter the code your lecturer gave you.</div>
-  </section>
+<section class="panel">
+<h2>Your competitions</h2>
+<p id="loadMessage" class="status">Checking your account…</p>
+<div id="examList"></div>
+</section>
 
-  <section id="examPanel" class="panel hidden">
-    <h2 id="examTitle">Exam verified</h2>
-    <p id="examDetails" class="muted"></p>
-    <p class="small">The code was accepted. The secure exam-taking page still needs to be connected before students can start answering questions here.</p>
-  </section>
+<section class="panel">
+<h2>Use an access code</h2>
+<form id="codeForm">
+<input id="accessCode" placeholder="Enter access code" required
+style="width:100%;padding:13px;border-radius:9px;border:1px solid #52708e;background:#07172a;color:white;font-size:17px">
+<button class="primary" style="margin-top:12px">Continue to exam</button>
+</form>
+</section>
+<p class="muted small">Study Hub Zim · Online Competition System · © 2026</p>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL = "https://igxmvgcqpcngkzrppqms.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_EtS5E2K4bnibaqkZSoTQiQ_SQCUf6-b";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-const $ = id => document.getElementById(id);
+const SUPABASE_URL="https://igxmvgcqpcngkzrppqms.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_EtS5E2K4bnibaqkZSoTQiQ_SQCUf6-b";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const $=id=>document.getElementById(id);
 
-function say(message, type="") {
-  $("status").textContent = message;
-  $("status").className = "status " + type;
+function message(text,error=false){
+ $("loadMessage").textContent=text;
+ $("loadMessage").className="status"+(error?" error":"");
 }
 
-$("codeForm").addEventListener("submit", async event => {
-  event.preventDefault();
-  $("examPanel").classList.add("hidden");
-  const code = $("accessCode").value.trim().toUpperCase();
-  if (!code) {
-    say("Enter the access code from your lecturer.", "error");
-    return;
+function dateText(value){
+ return new Date(value).toLocaleString([],{
+  dateStyle:"medium",timeStyle:"short"
+ });
+}
+
+function render(rows){
+ const list=$("examList");
+ list.innerHTML="";
+
+ if(!rows.length){
+  list.innerHTML='<p class="status">You have not registered for any competitions yet.</p>';
+  return;
+ }
+
+ rows.forEach(row=>{
+  const now=Date.now();
+  const start=new Date(row.starts_at).getTime();
+  const end=new Date(row.ends_at).getTime();
+
+  let status="Not started";
+  let live=false;
+  let closed=false;
+
+  if(now>=start&&now<=end){
+   status="Live now";
+   live=true;
+  }else if(now>end){
+   status="Closed";
+   closed=true;
   }
 
-  say("Checking code…");
-  $("accessCode").disabled = true;
+  const card=document.createElement("article");
+  card.className="exam";
 
-  try {
-    // This RPC must be created in Supabase before code verification can work.
-    // It must verify the code server-side and return only safe exam details.
-    const { data, error } = await db.rpc("verify_exam_access_code", {
-      p_access_code: code
-    });
+  const title=document.createElement("h2");
+  title.textContent=row.exam_title;
 
-    if (error) {
-      say("Code verification is not connected yet. The Supabase verify_exam_access_code function must be installed first. Details: " + error.message, "error");
-      return;
-    }
+  const subject=document.createElement("p");
+  subject.textContent=(row.education_level||"")+
+   (row.subject?" · "+row.subject:"");
 
-    const exam = Array.isArray(data) ? data[0] : data;
-    if (!exam || !exam.id) {
-      say("That code is invalid, expired, or the exam is not available. Check it with your lecturer.", "error");
-      return;
-    }
+  const badge=document.createElement("span");
+  badge.className="tag"+(live?" live":closed?" closed":"");
+  badge.textContent=status;
 
-    $("examTitle").textContent = exam.title || "Exam verified";
-    const details = [
-      exam.subject ? "Subject: " + exam.subject : "",
-      exam.topic ? "Topic: " + exam.topic : "",
-      Number.isFinite(Number(exam.duration_minutes)) ? "Duration: " + exam.duration_minutes + " minutes" : ""
-    ].filter(Boolean);
-    $("examDetails").textContent = details.join(" · ");
-    $("examPanel").classList.remove("hidden");
-    say("Access code accepted.", "ok");
-  } catch (err) {
-    say("Could not verify the code. Check your connection and try again.", "error");
-  } finally {
-    $("accessCode").disabled = false;
+  const dates=document.createElement("p");
+  dates.textContent="Starts: "+dateText(row.starts_at)+
+   " | Ends: "+dateText(row.ends_at);
+
+  const codeLabel=document.createElement("p");
+  codeLabel.textContent="Your exam access code:";
+
+  const code=document.createElement("p");
+  code.className="code";
+  code.textContent=row.access_code||"Code not available";
+
+  const actions=document.createElement("div");
+  actions.className="row";
+
+  const copy=document.createElement("button");
+  copy.className="secondary";
+  copy.textContent="Copy code";
+  copy.disabled=!row.access_code;
+  copy.onclick=async()=>{
+   try{
+    await navigator.clipboard.writeText(row.access_code);
+    copy.textContent="Copied!";
+   }catch(e){
+    copy.textContent="Copy unavailable";
+   }
+  };
+  actions.appendChild(copy);
+
+  if(live&&row.access_code){
+   const enter=document.createElement("a");
+   enter.className="btn primary";
+   enter.textContent="Enter exam";
+   enter.href="./medstudy-all-in-one-exam-portal.html?mode=competition&code="+encodeURIComponent(row.access_code);
+   actions.appendChild(enter);
+  }else if(closed){
+   const label=document.createElement("span");
+   label.className="tag closed";
+   label.textContent="Exam window ended";
+   actions.appendChild(label);
+  }else{
+   const label=document.createElement("span");
+   label.className="tag";
+   label.textContent="Entry opens at start time";
+   actions.appendChild(label);
   }
+
+  card.append(title,subject,badge,dates,codeLabel,code,actions);
+  list.appendChild(card);
+ });
+}
+
+async function loadExams(){
+ $("refreshBtn").disabled=true;
+ message("Loading your registered competitions…");
+ $("examList").innerHTML="";
+
+ try{
+  const {data:session,error:sessionError}=await db.auth.getSession();
+  if(sessionError)throw sessionError;
+
+  if(!session.session){
+   message("Please sign in with your student account first.",true);
+   return;
+  }
+
+  const {data,error}=await db.rpc("get_my_registered_competitions");
+  if(error)throw error;
+
+  const rows=Array.isArray(data)?data:[];
+  render(rows);
+  message("Loaded "+rows.length+" registered competition(s).");
+
+ }catch(error){
+  message("Could not load exams: "+error.message,true);
+ }finally{
+  $("refreshBtn").disabled=false;
+ }
+}
+
+$("refreshBtn").addEventListener("click",loadExams);
+
+$("codeForm").addEventListener("submit",event=>{
+ event.preventDefault();
+ const code=$("accessCode").value.trim().toUpperCase();
+ if(!code)return;
+
+ location.href="./medstudy-all-in-one-exam-portal.html?mode=competition&code="+encodeURIComponent(code);
 });
+
+loadExams();
 </script>
 </body>
 </html>
