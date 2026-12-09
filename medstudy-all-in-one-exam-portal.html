@@ -102,7 +102,8 @@ const db = window.supabase.createClient(
     }
   }
 );
-
+const competitionMode =
+  new URLSearchParams(window.location.search).get("mode") === "competition";
 let exam = null;
 let verifiedAccessCode = "";
 let attemptId = null;
@@ -184,11 +185,22 @@ async function verifyCode() {
 
     const row = Array.isArray(data) ? data[0] : data;
 
-    if (!row) {
-      throw new Error("Code not found or exam is not published.");
-    }
+if (!row) {
+  throw new Error("Code not found or exam is not published.");
+}
 
-    exam = row;
+const isCompetitionExam =
+  /^online competition\s*[–-]/i.test(String(row.title || "").trim());
+
+if (competitionMode && !isCompetitionExam) {
+  throw new Error("This is not an Online Competition examination. Please use the normal exam portal.");
+}
+
+if (!competitionMode && isCompetitionExam) {
+  throw new Error("This access code belongs to the Online Competition. Please enter through the Competition page.");
+}
+
+exam = row;
     verifiedAccessCode = code;
     $("examTitle").textContent = row.title || "Examination";
 
