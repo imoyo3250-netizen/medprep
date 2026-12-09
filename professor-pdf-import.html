@@ -871,21 +871,30 @@ async function saveExam(){
    return;
   }
  }
+  if($("publishNow").checked){
+   say("Questions saved. Publishing examination and generating access code…");
 
- if($("publishNow").checked){
-  say("Questions saved. Publishing examination…");
+   const pub=await db.rpc("publish_exam_with_access_code",{
+    p_exam_id:examId
+   });
 
-  const pub=await db.from("exams")
-   .update({is_published:true})
-   .eq("id",examId)
-   .select("id").single();
+   if(pub.error){
+    say("Saved as draft, but publishing failed: "+
+     pub.error.message+". Exam ID: "+examId,"error");
+    return;
+   }
 
-  if(pub.error){
-   say("Saved as draft, but publishing failed: "+
-    pub.error.message+". Exam ID: "+examId,"error");
-   return;
+   const generatedCode=pub.data?.[0]?.generated_code;
+
+   if(!generatedCode){
+    say("Exam publishing response did not contain an access code. Exam ID: "+examId,"error");
+    return;
+   }
+
+   say("Examination published successfully. Access code: "+
+    generatedCode,"ok");
   }
- }
+ 
 
  say(
   qs.length+" questions saved successfully. "+
