@@ -190,7 +190,7 @@ if (!row) {
 }
 
 const isCompetitionExam =
-  /^online competition\s*[–-]/i.test(String(row.title || "").trim());
+    /^online competition\b/i.test(String(row.title || "").trim());
 
 if (competitionMode && !isCompetitionExam) {
   throw new Error("This is not an Online Competition examination. Please use the normal exam portal.");
