@@ -1,0 +1,153 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07152b">
+<title>Study Hub Online Competition</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;padding:20px;
+ display:grid;place-items:center;
+ font-family:Arial,sans-serif;color:white;
+ background:radial-gradient(circle at top,#164778,#061326 70%);
+}
+main{
+ width:min(760px,100%);padding:30px;
+ background:#0b1d35;border:1px solid #294d72;
+ border-radius:20px;box-shadow:0 20px 70px #0008;
+}
+h1{font-size:clamp(28px,6vw,42px)}
+p{line-height:1.65;color:#c8d7eb}
+.panel{
+ background:#102945;border:1px solid #294e75;
+ border-radius:15px;padding:20px;margin:20px 0;
+}
+button,.btn{
+ display:inline-block;padding:14px 19px;
+ border:0;border-radius:10px;font-weight:bold;
+ text-decoration:none;cursor:pointer;
+}
+.primary{background:#36a3ff;color:#04172a}
+.secondary{background:#1d3857;color:white}
+#welcome{
+ position:fixed;inset:0;background:#020914eF;
+ display:grid;place-items:center;padding:20px;z-index:5;
+}
+.modal{
+ width:min(560px,100%);background:#102945;
+ border:1px solid #4385bd;border-radius:20px;
+ padding:28px;box-shadow:0 20px 80px #000b;
+}
+.hidden{display:none!important}
+.date{color:#7fc4ff;font-weight:bold}
+</style>
+</head>
+
+<body>
+
+<div id="welcome" role="dialog" aria-modal="true">
+ <div class="modal">
+  <div style="font-size:44px">🏆</div>
+  <h2>Study Hub Online Competition</h2>
+  <p>
+   Welcome to the official Study Hub Online Competition.
+   Please read the competition information before proceeding.
+  </p>
+  <p class="date">
+   Participant instructions become available on
+   15 December 2026.
+  </p>
+  <button class="primary" id="continueBtn">CONTINUE</button>
+ </div>
+</div>
+
+<main>
+ <div style="font-size:45px">🏆</div>
+
+ <h1>Study Hub Online Competition</h1>
+
+ <p>
+  Welcome to the Study Hub Online Competition portal.
+  Get ready to test your knowledge and compete.
+ </p>
+
+ <section class="panel">
+  <h2>Competition information</h2>
+
+  <p id="instructions">
+   Detailed participant instructions and examination
+   guidance will be published from 15 December 2026.
+   Please return on or after that date.
+  </p>
+
+  <p id="locked" class="date">
+   Detailed instructions are not yet available.
+  </p>
+
+  <div id="unlocked" class="hidden">
+   <h3>Participant instructions</h3>
+   <p>
+    Follow the official instructions issued by the
+    competition organisers. Use only the access code
+    supplied for your competition examination.
+   </p>
+  </div>
+ </section>
+
+ <section class="panel">
+  <h2>Enter the competition</h2>
+
+  <p>
+   The competition uses the existing MedStudy Hub
+   examination portal and access-code system.
+  </p>
+
+  <a class="btn primary"
+     href="./medstudy-all-in-one-exam-portal.html?mode=competition">
+     ENTER COMPETITION EXAM
+  </a>
+
+  <p>
+   <a class="btn secondary" href="./index.html">
+    Back to MedStudy Hub
+   </a>
+  </p>
+ </section>
+
+ <p>Study Hub Zim · © 2026</p>
+</main>
+
+<script>
+const unlockDate =
+ new Date("2026-12-15T00:00:00+02:00");
+
+function updateInstructions(){
+ const available = new Date() >= unlockDate;
+
+ document.getElementById("locked")
+  .classList.toggle("hidden",available);
+
+ document.getElementById("unlocked")
+  .classList.toggle("hidden",!available);
+
+ if(available){
+  document.getElementById("instructions").textContent =
+   "The detailed competition instructions are now available. Read the guidance below before starting.";
+ }
+}
+
+document.getElementById("continueBtn")
+ .addEventListener("click",()=>{
+  document.getElementById("welcome")
+   .classList.add("hidden");
+ });
+
+updateInstructions();
+</script>
+
+</body>
+</html>
