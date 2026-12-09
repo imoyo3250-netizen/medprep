@@ -547,6 +547,13 @@ $("agree").addEventListener("change", updateStart);
 $("startBtn").addEventListener("click", startExam);
 $("submitBtn").addEventListener("click", () => submitExam(false));
 
+const incomingCode = new URLSearchParams(location.search).get("code");
+
+if (incomingCode) {
+  $("code").value = incomingCode.toUpperCase();
+  verifyCode();
+}
+
 requestWakeLock();
 </script>
 </body>
