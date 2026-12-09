@@ -102,7 +102,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
  <p id="identity" class="muted">Checking administrator access…</p>
 
  <p class="muted tiny">
-  Upload University learning materials and examination papers.
+  Upload learning materials and examination papers.
   Files and examinations must remain within their authorised destination.
  </p>
 
@@ -113,7 +113,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 
  <div id="status" class="status">Checking access…</div>
 
- <div class="grid">
+ <div class="grid" id="mainActions">
   <button class="primary" onclick="showMode('githubPanel')">📁 Upload to Repository</button>
   <button class="secondary" onclick="showMode('examPanel')">📝 Upload Examination</button>
   <button class="secondary" onclick="showMode('manageGithubPanel')">🗑️ Manage / Delete Files</button>
@@ -170,8 +170,8 @@ button:disabled{opacity:.55;cursor:not-allowed}
 
 <section class="panel" id="examPanel">
  <div class="section-intro">
-  <h2>📝 Import University Examination</h2>
-  <p class="muted">
+  <h2 id="examHeading">📝 Import University Examination</h2>
+  <p class="muted" id="examInstructions">
    Upload the questions PDF and its separate answer-key PDF.
    The importer extracts selectable text and prepares editable questions.
    Scanned/image-only PDFs require OCR and are not supported by this version.
@@ -223,6 +223,8 @@ button:disabled{opacity:.55;cursor:not-allowed}
    </select>
   </div>
  </div>
+
+ <p id="roundPreview" class="status hidden"></p>
 
  <button class="primary" onclick="extractPdfs()">Read PDFs and Prepare Preview</button>
 </section>
@@ -288,27 +290,41 @@ const $=id=>document.getElementById(id);
 
 const params=new URLSearchParams(location.search);
 const workspace=params.get("workspace")||"university";
+const competitionMode=workspace==="competition";
 
-/*
- * Current importer is implemented for University only.
- * Other workspace destinations must not be guessed or redirected here.
- */
-if(workspace!=="university"){
+if(workspace!=="university" && !competitionMode){
  document.body.innerHTML=`
  <main>
   <section class="panel">
    <h2>Workspace not connected</h2>
-   <p>This importer is currently configured for University content only.</p>
+   <p>This importer is not configured for this workspace.</p>
    <a class="btn primary" href="https://imoyo3250-netizen.github.io/studyhub-launcher/admin-dashboard.html">Return to Admin Dashboard</a>
   </section>
  </main>`;
  throw new Error("Unsupported workspace destination: "+workspace);
 }
 
+if(competitionMode){
+ $("workspaceName").textContent="ONLINE COMPETITION WORKSPACE";
+ $("examHeading").textContent="🏆 Create Competition Examination";
+ $("examInstructions").textContent=
+  "Upload the competition questions PDF and its separate answer-key PDF. Enter the subject only. The competition title and round number are generated automatically.";
+ $("examTitle").readOnly=true;
+ $("examTitle").placeholder="Automatically generated from subject and round";
+ $("subject").placeholder="e.g. Biology";
+ $("topic").placeholder="Optional competition topic";
+ $("roundPreview").classList.remove("hidden");
+
+ $("mainActions").classList.add("hidden");
+ $("githubPanel").classList.add("hidden");
+ $("manageGithubPanel").classList.add("hidden");
+}
+
 let user=null;
 let profile=null;
 let questions=[];
 let answerMap={};
+let nextCompetitionTitle=null;
 
 function say(message,type=""){
  $("status").textContent=message;
@@ -350,11 +366,71 @@ async function init(){
   $("identity").textContent=
    (profile.username||session.user.email)+" · "+profile.role;
 
-  say("Administrator verified. University importer ready.","ok");
+  say(
+   competitionMode
+    ?"Administrator verified. Competition examination creator ready."
+    :"Administrator verified. University importer ready.",
+   "ok"
+  );
 
  }catch(error){
   say("Could not verify access: "+error.message,"error");
  }
+}
+
+async function getNextCompetitionTitle(subject){
+ const result=await db.from("exams")
+  .select("title")
+  .ilike("title","Online Competition %");
+
+ if(result.error)throw result.error;
+
+ const escaped=subject.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+ const pattern=new RegExp(
+  "^Online Competition\\s+"+escaped+"\\s+[–-]\\s+Round\\s+(\\d+)$","i"
+ );
+
+ let highestRound=0;
+
+ for(const exam of (result.data||[])){
+  const match=String(exam.title||"").match(pattern);
+  if(match){
+   highestRound=Math.max(highestRound,Number(match[1]));
+  }
+ }
+
+ return "Online Competition "+subject+" – Round "+(highestRound+1);
+}
+
+async function updateCompetitionPreview(){
+ if(!competitionMode)return;
+
+ const subject=$("subject").value.trim();
+
+ if(!subject){
+  nextCompetitionTitle=null;
+  $("examTitle").value="";
+  $("roundPreview").textContent="Enter a subject to generate the competition title.";
+  return;
+ }
+
+ $("roundPreview").textContent="Checking the next available round…";
+
+ try{
+  nextCompetitionTitle=await getNextCompetitionTitle(subject);
+  $("examTitle").value=nextCompetitionTitle;
+  $("roundPreview").textContent="Generated title: "+nextCompetitionTitle;
+ }catch(error){
+  nextCompetitionTitle=null;
+  $("roundPreview").textContent=
+   "Could not check the next round: "+error.message;
+ }
+}
+
+if(competitionMode){
+ $("subject").addEventListener("input",()=>{
+  updateCompetitionPreview();
+ });
 }
 
 async function pdfText(file){
@@ -490,7 +566,18 @@ async function extractPdfs(){
   const af=$("answerPdf").files[0];
 
   if(!tf||!af)throw Error("Choose both PDFs.");
-  if(!$("examTitle").value.trim())throw Error("Enter an exam title.");
+
+  if(competitionMode){
+   if(!$("subject").value.trim())
+    throw Error("Enter the competition subject.");
+
+   await updateCompetitionPreview();
+
+   if(!nextCompetitionTitle)
+    throw Error("The next competition round could not be determined.");
+  }else if(!$("examTitle").value.trim()){
+   throw Error("Enter an exam title.");
+  }
 
   say("Extracting text from PDFs…");
 
@@ -619,8 +706,24 @@ async function saveExam(){
 
  say("Creating examination as a draft…");
 
+ let generatedTitle=$("examTitle").value.trim();
+
+ if(competitionMode){
+  try{
+   const subject=$("subject").value.trim();
+
+   if(!subject)throw Error("Enter the competition subject.");
+
+   generatedTitle=await getNextCompetitionTitle(subject);
+   $("examTitle").value=generatedTitle;
+  }catch(error){
+   say("Could not determine the next competition round: "+error.message,"error");
+   return;
+  }
+ }
+
  const payload={
-  title:$("examTitle").value.trim(),
+  title:generatedTitle,
   subject:$("subject").value.trim()||null,
   topic:$("topic").value.trim()||null,
   question_type:$("questionType").value,
