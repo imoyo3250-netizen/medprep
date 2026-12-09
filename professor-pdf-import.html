@@ -827,7 +827,21 @@ async function saveExam(){
   return;
  }
 
- const examId=er.data.id;
+  const examId=er.data.id;
+
+ if(competitionMode){
+  const detailsResult=await db.from("competition_details").insert({
+   exam_id:examId,
+   ...competitionDetails
+  });
+
+  if(detailsResult.error){
+   say("Competition details failed: "+
+    detailsResult.error.message+
+    ". Exam ID: "+examId,"error");
+   return;
+  }
+ }
 
  for(const q of qs){
   const qi=await db.from("exam_questions")
